@@ -433,6 +433,7 @@ GEM
       tilt
     securerandom (0.4.1)
     shannon (0.1.1)
+    simplecov (1.3.2)
     solid_cable (4.1.0)
       actioncable (>= 7.2)
       activejob (>= 7.2)
@@ -523,8 +524,8 @@ DEPENDENCIES
   database_cleaner
   debug
   ed25519
-  factory_bot (= 6.4.2)
-  factory_bot_rails (= 6.4.2)
+  factory_bot
+  factory_bot_rails
   hirb
   image_processing (~> 1.2)
   importmap-rails
@@ -557,6 +558,7 @@ DEPENDENCIES
   rubocop-rails-omakase
   sassc-rails
   shannon
+  simplecov
   solid_cable
   solid_cache
   solid_queue
@@ -726,6 +728,7 @@ CHECKSUMS
   sassc-rails (2.1.2) sha256=5f4fdf3881fc9bdc8e856ffbd9850d70a2878866feae8114aa45996179952db5
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   shannon (0.1.1) sha256=7e74551447d72d0cdd34d9cac5179ac56dd0305be7ca6ed3960b0eeb9f41e6b0
+  simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
   solid_cable (4.1.0) sha256=828e3d509207b82b4f05f4e9c85f696994710679b52d511aa7f97ebd212d3226
   solid_cache (1.0.10) sha256=bc05a2fb3ac78a6f43cbb5946679cf9db67dd30d22939ededc385cb93e120d41
   solid_queue (1.7.0) sha256=6566b70b801d1c317c81bba7bcdd5677c019afac584a30374b4164002ca356d3
