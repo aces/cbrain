@@ -1224,8 +1224,10 @@ class Userfile < ApplicationRecord
   def self.preload_subclasses
     Dir.chdir(CBRAIN::UserfilesPlugins_Dir) do
       Dir.glob("*.rb").select { |file| File.file?(file) }.each do |model_file| # e.g. "mp3_file.rb"
-        model = model_file.sub(/\.rb\z/,"").classify
-        next if Object.const_defined? model # already loaded? Skip.
+        # model = model_file.sub(/\.rb\z/,"").classify
+        # next if Object.const_defined? model # already loaded? Skip.
+        model = model_file.sub(/\.rb\z/,"").camelize
+        model.constantize
         #puts_blue "Loading Userfile subclass #{model} from #{model_file} ..."
         #require_dependency "#{CBRAIN::UserfilesPlugins_Dir}/#{model_file}"
         require "#{CBRAIN::UserfilesPlugins_Dir}/#{model_file}"
