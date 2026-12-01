@@ -2,6 +2,7 @@ en:
   background_activities:
     errors:
       unknown_operation:           "Unknown operation"
+      not_allowed:                 "Not allowed"
       improper_type:               "is not a proper type"
       invalid_start_date:          "Start date or time is invalid (no past date and max six months ahead)"
       no_test_items:               "Test activity doesn't have any items?"

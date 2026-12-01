@@ -1,7 +1,8 @@
 fr:
   background_activities:
     errors:
-      unknown_operation: "Opération inconnue"
+      unknown_operation:           "Opération inconnue"
+      not_allowed:                 "Opération pas permise"
       improper_type:               "n'est pas un type valide"
       invalid_start_date:          "La date ou l'heure de début est invalide (pas de date passée, et six mois à l'avance au maximum)"
       no_test_items:               "L'activité de test n'a aucun élément ?"
