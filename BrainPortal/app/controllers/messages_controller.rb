@@ -61,9 +61,9 @@ class MessagesController < ApplicationController
     @message  = Message.new # blank object for new() form.
     @group_id = nil         # for new() form
 
-    if params[:for_dashboard]
-      @message.message_type = (params[:for_dashboard].to_s =~ /neurohub/i ? 'neurohub_dashboard' : 'cbrain_dashboard')
-      render 'new_dashboard'
+    if params[:for_dashboard].present?
+      @message.message_type = 'cbrain_dashboard'
+      render 'new_dashboard' # simpler form for dashboard messages
       return
     end
     # Otherwise, we just render 'new'
@@ -77,7 +77,7 @@ class MessagesController < ApplicationController
     @message  = Message.new(message_params)
     @group_id = params[:group_id] # destination; this is NOT the group_id IN the message object!
 
-    if @message.message_type == 'cbrain_dashboard' || @message.message_type == 'neurohub_dashboard'
+    if @message.message_type == 'cbrain_dashboard'
       @group_id = current_user.own_group.id # these notifications always belong to the admin who created them
     end
 
