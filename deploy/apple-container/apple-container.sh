@@ -35,13 +35,13 @@ check_host() {
 }
 
 usage() {
-  echo 'Usage: deploy/apple-container/apple-container.sh {up|rebuild|build|stop|status|logs|credentials|shell|smoke}' >&2
+  echo 'Usage: deploy/apple-container/apple-container.sh {up|rebuild|build|stop|status|logs|credentials|shell|smoke|test [RSpec arguments]}' >&2
   exit 2
 }
 
 # Reading saved credentials needs neither a compatible host nor the runtime.
 case "${1:-up}" in
-  up|rebuild|build|stop|logs|status|smoke|shell) check_host ;;
+  up|rebuild|build|stop|logs|status|smoke|shell|test) check_host ;;
   credentials) ;;
   *) usage ;;
 esac
@@ -226,6 +226,13 @@ case "${1:-up}" in
     container logs "$worker"
     ;;
   status) container list ;;
+  test)
+    shift
+    check_start_tools
+    container system start
+    if ! container image inspect "$IMAGE" >/dev/null 2>&1; then build_image; fi
+    exec "$ROOT/deploy/apple-container/test.sh" "$ROOT" "$IMAGE" "$@"
+    ;;
   smoke) container exec -w /opt/cbrain/BrainPortal "$app" bundle exec rake db:local:smoke ;;
   credentials) sed -n 's/^CBRAIN_ADMIN_PASSWORD=/Initial admin password: /p' "$STATE/env" ;;
   shell) container exec -it -w /opt/cbrain/BrainPortal "$app" bash ;;
