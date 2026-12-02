@@ -69,14 +69,14 @@ volume. Portal startup runs migrations, and `up` ensures the local resources exi
 The admin password is set when the database is first seeded.
 
 After changing the source, let active jobs finish, then rebuild and restart
-the deployment.
+the selected profile.
 
 ```sh
 deploy/apple-container/apple-container.sh rebuild
 ```
 
 `rebuild` builds the image and replaces the application containers while
-keeping the database and named volumes. The `build`
+keeping the database, named volumes, and shared work directory. The `build`
 command is available for building the image on its own.
 
 On upgrade from the combined container, run `rebuild`.
@@ -86,9 +86,51 @@ use SSH. The provider keeps the same record and files. Its old cache status
 entries are cleared so each app can resync through SSH.
 
 This is a local development deployment for CBRAIN v8, using Ruby 4.0.2
-and Rails 8.1 on Debian Bookworm. Do not expose
-this deployment publicly. Budget approximately 7 GB RAM for the running services
+and Rails 8.1 on Debian Bookworm. The Slurm profile retains Slurm 20.11
+from Debian Bullseye for compatibility with its existing accounting data and
+process-based job tracking. Do not expose this deployment publicly. Budget approximately 7 GB RAM for the running services
 plus the image builder during builds.
 
 The smoke check leaves its completed task and Diagnostics report in CBRAIN so
 you can inspect them in the portal. Each invocation creates one small report.
+
+## Optional Slurm profile
+
+Select the Slurm profile in a separate shell:
+
+```sh
+export CBRAIN_LOCAL_PROFILE=slurm
+deploy/apple-container/apple-container.sh up
+deploy/apple-container/apple-container.sh smoke
+```
+
+Open <http://localhost:3003>. Use the same launcher commands (`credentials`,
+`status`, `logs`, and `stop`) with the profile selected. The profile uses its
+own containers, volumes, credentials, and database under the `cbrain-slurm`
+prefix and `.local/apple-container/slurm` state directory.
+
+Bourreau uses `ScirSlurm` and submits jobs to the separate
+`cbrain-slurm-node` container. That container runs the Slurm controller,
+compute daemon, and accounting daemon. Accounting uses a dedicated schema
+in the profile's MariaDB. Bourreau and the compute node mount the same
+`/cluster` directory for job work, cache, and Slurm configuration. Keep
+the profile's state directory with its volumes to preserve that data and
+the Munge key.
+
+The Slurm image includes ARM64 Apptainer 1.5.5. For a containerized tool, set
+the Tool Config's container engine to **Singularity** and select an ARM64
+image. For an OCI source, use `docker://` as the index location. Bourreau
+builds and caches a SIF under `/cluster/cache`, then stages it for the Slurm
+job to run on the compute node. The default Diagnostics smoke test uses the
+plain tool configuration.
+
+Inspect scheduler state and job history:
+
+```sh
+container exec -e SLURM_CONF=/cluster/slurm.conf cbrain-slurm-bourreau sinfo
+container exec -e SLURM_CONF=/cluster/slurm.conf cbrain-slurm-bourreau sacct -X
+```
+
+The node has two CPUs and a one-hour job limit. It uses Slurm's process-based
+tracking with cgroup enforcement disabled. Allow about 9 GB of memory for
+the running services.
