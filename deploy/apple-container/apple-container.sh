@@ -3,12 +3,19 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 STATE="$ROOT/.local/apple-container"
+profile=${CBRAIN_LOCAL_PROFILE:-unix}
+case "$profile" in
+  unix) prefix=cbrain; portal_port=3000; slurm=0 ;;
+  slurm) prefix=cbrain-slurm; portal_port=3003; slurm=1; STATE="$STATE/slurm" ;;
+  *) echo 'CBRAIN_LOCAL_PROFILE must be unix or slurm' >&2; exit 1 ;;
+esac
 # Use the canonical tag written by container build.
-IMAGE=docker.io/library/cbrain-local:dev
-app=cbrain-app
-worker=cbrain-bourreau
-db=cbrain-db
-network=cbrain-local
+IMAGE="docker.io/library/$prefix-local:dev"
+app="$prefix-app"
+worker="$prefix-bourreau"
+db="$prefix-db"
+network="$prefix-local"
+node="$prefix-node"
 
 check_host() {
   if [ "$(uname -s)" != Darwin ]; then
@@ -104,8 +111,13 @@ wait_for() {
   return 1
 }
 
+slurm_ready() {
+  container exec -e SLURM_CONF=/cluster/slurm.conf "$node" sinfo -N -h -o '%t' |
+    grep -Ex 'idle|mix|alloc'
+}
+
 build_image() {
-  container build --cpus 4 --memory 4G -t "$IMAGE" -f "$ROOT/deploy/apple-container/Containerfile" "$ROOT"
+  container build --cpus 4 --memory 4G --build-arg "CBRAIN_SLURM=$slurm" -t "$IMAGE" -f "$ROOT/deploy/apple-container/Containerfile" "$ROOT"
 }
 
 check_start_tools() {
@@ -116,6 +128,7 @@ check_start_tools() {
 }
 
 services=("$worker" "$app")
+if [ "$slurm" = 1 ]; then services+=("$node"); fi
 
 prepare_state() {
   # Container names are shared across checkouts, but this file lives in the checkout.
@@ -137,17 +150,44 @@ prepare_state() {
       echo "MARIADB_ROOT_PASSWORD=$(openssl rand -hex 24)"
       echo "CBRAIN_ADMIN_PASSWORD=Cb1!$(openssl rand -hex 16)"
       echo "SECRET_KEY_BASE=$(openssl rand -hex 64)"
+      if [ "$slurm" = 1 ]; then
+        echo "SLURM_DB_PASSWORD=$(openssl rand -hex 24)"
+      fi
     } > "$STATE/env"
   fi
 }
 
 start_profile() {
-  local db_ip portal_ip portal_key worker_ip
+  local db_ip portal_ip portal_key worker_ip slurm_db_password
+  local worker_options=(-e "CBRAIN_LOCAL_PROFILE=$profile")
   container network inspect "$network" >/dev/null 2>&1 || container network create "$network"
   start_service "$db" /var/lib/mysql --memory 1G --env-file "$STATE/env" docker.io/library/mariadb:10.11
   wait_for "$db" 60 'MariaDB did not become ready' \
     container exec "$db" healthcheck.sh --connect --innodb_initialized
   db_ip=$(container_ip "$db")
+  if [ "$slurm" = 1 ]; then
+    mkdir -p "$STATE/cluster"
+    if [ ! -s "$STATE/cluster/munge.key" ]; then
+      (umask 077; openssl rand -out "$STATE/cluster/munge.key" 32)
+    fi
+    slurm_db_password=$(sed -n 's/^SLURM_DB_PASSWORD=//p' "$STATE/env")
+    [[ "$slurm_db_password" =~ ^[a-f0-9]{48}$ ]] || { echo 'Invalid Slurm database password' >&2; exit 1; }
+    # Use a separate accounting schema and user in this profile's MariaDB.
+    # shellcheck disable=SC2016
+    container exec -i "$db" sh -c 'MYSQL_PWD="$MARIADB_ROOT_PASSWORD" exec mariadb -uroot' <<SQL
+CREATE DATABASE IF NOT EXISTS slurm_acct_db;
+CREATE USER IF NOT EXISTS 'slurm'@'%' IDENTIFIED BY '$slurm_db_password';
+GRANT ALL ON slurm_acct_db.* TO 'slurm'@'%';
+SQL
+    if exists "$node" && [ "$(container_env "$node" CBRAIN_DB_HOST)" != "$db_ip" ]; then
+      remove_service "$node"
+    fi
+    start_service "$node" /data --cpus 2 --memory 2G \
+      -e "CBRAIN_DB_HOST=$db_ip" -e "SLURM_DB_PASSWORD=$slurm_db_password" \
+      -v "$STATE/cluster:/cluster" "$IMAGE" slurm-node
+    wait_for "$node" 60 'Slurm node did not register' slurm_ready
+    worker_options+=(-v "$STATE/cluster:/cluster")
+  fi
   # Replace the legacy combined app container or refresh a changed DB address.
   if exists "$app"; then
     if [ "$(container_env "$app" CBRAIN_DB_HOST)" != "$db_ip" ] ||
@@ -159,15 +199,16 @@ start_profile() {
   if ! running "$app"; then stop_service "$worker"; fi
   start_service "$app" /data --cpus 4 --memory 4G \
     --env-file "$STATE/env" -e "CBRAIN_DB_HOST=$db_ip" -e CBRAIN_SPLIT_PORTAL=1 \
-    -p "127.0.0.1:3000:3000" "$IMAGE"
-  wait_for "$app" 120 'Portal did not become ready' curl -fsS --max-time 2 "http://127.0.0.1:3000/"
+    -p "127.0.0.1:$portal_port:3000" "$IMAGE"
+  wait_for "$app" 120 'Portal did not become ready' curl -fsS --max-time 2 "http://127.0.0.1:$portal_port/"
   portal_ip=$(container_ip "$app")
   portal_key=$(container exec "$app" cat /data/ssh/id_cbrain_ed25519.pub)
   if exists "$worker" && [ "$(container_env "$worker" CBRAIN_PORTAL_PUBLIC_KEY)" != "$portal_key" ]; then
     remove_service "$worker"
   fi
   start_service "$worker" /data --cpus 2 --memory 2G \
-    -e "CBRAIN_PORTAL_PUBLIC_KEY=$portal_key" "$IMAGE" worker
+    -e "CBRAIN_PORTAL_PUBLIC_KEY=$portal_key" \
+    "${worker_options[@]}" "$IMAGE" worker
   wait_for "$worker" 30 'Bourreau SSH host key was not created' \
     container exec "$worker" test -s /data/ssh/host_ed25519.pub
   worker_ip=$(container_ip "$worker")
@@ -180,23 +221,25 @@ start_profile() {
     -o BatchMode=yes -o ConnectTimeout=2 "root@$worker_ip" true
 
   # Preserve the old worker's work directories and cache on first upgrade.
-  # shellcheck disable=SC2016
-  container exec "$app" bash -e -c '
-  target="root@$1"
-  ssh_options=(-i /root/.ssh/id_cbrain_ed25519 -o BatchMode=yes -o ConnectTimeout=5)
-  if ! ssh "${ssh_options[@]}" "$target" test -f /data/.legacy-worker-imported; then
-    for dir in /data/work /data/worker-cache; do
-      if [ -d "$dir" ]; then
-        rsync -a -e "ssh ${ssh_options[*]}" "$dir/" "$target:$dir/"
-      fi
-    done
-    ssh "${ssh_options[@]}" "$target" touch /data/.legacy-worker-imported
+  if [ "$slurm" = 0 ]; then
+    # shellcheck disable=SC2016
+    container exec "$app" bash -e -c '
+    target="root@$1"
+    ssh_options=(-i /root/.ssh/id_cbrain_ed25519 -o BatchMode=yes -o ConnectTimeout=5)
+    if ! ssh "${ssh_options[@]}" "$target" test -f /data/.legacy-worker-imported; then
+      for dir in /data/work /data/worker-cache; do
+        if [ -d "$dir" ]; then
+          rsync -a -e "ssh ${ssh_options[*]}" "$dir/" "$target:$dir/"
+        fi
+      done
+      ssh "${ssh_options[@]}" "$target" touch /data/.legacy-worker-imported
+    fi
+    ' bash "$worker_ip"
   fi
-  ' bash "$worker_ip"
 
   container exec -w /opt/cbrain/BrainPortal -e "CBRAIN_WORKER_HOST=$worker_ip" \
-    -e "CBRAIN_STORAGE_HOST=$portal_ip" "$app" bundle exec rake db:local:worker
-  echo "CBRAIN: http://localhost:3000 — login: admin"
+    -e "CBRAIN_STORAGE_HOST=$portal_ip" -e "CBRAIN_LOCAL_PROFILE=$profile" "$app" bundle exec rake db:local:worker
+  echo "CBRAIN: http://localhost:$portal_port — login: admin"
   echo "Initial password: deploy/apple-container/apple-container.sh credentials (change on first login)"
 }
 
@@ -224,6 +267,7 @@ case "${1:-up}" in
     container logs "$app"
     container exec "$app" tail -n 80 /data/portal-log/server.log
     container logs "$worker"
+    if [ "$slurm" = 1 ]; then container logs "$node"; fi
     ;;
   status) container list ;;
   smoke) container exec -w /opt/cbrain/BrainPortal "$app" bundle exec rake db:local:smoke ;;
