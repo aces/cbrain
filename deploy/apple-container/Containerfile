@@ -1,0 +1,18 @@
+FROM docker.io/library/ruby:4.0.2-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    default-libmysqlclient-dev mariadb-client nodejs rsync openssh-client openssh-server \
+    python3-pip libffi-dev libsodium-dev supervisor curl procps iproute2 && \
+    pip3 install --break-system-packages --no-cache-dir boutiques && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/cbrain
+COPY BrainPortal/Gemfile BrainPortal/Gemfile
+COPY Bourreau/Gemfile Bourreau/Gemfile
+RUN cd BrainPortal && bundle install --jobs 4 && \
+    cd ../Bourreau && bundle install --jobs 4
+
+COPY . .
+RUN cd BrainPortal && bundle exec rake cbrain:plugins:install:plugins
+
+COPY deploy/apple-container/local.rake BrainPortal/lib/tasks/apple_container_local.rake
+ENV RAILS_ENV=development
+EXPOSE 3000
+ENTRYPOINT ["/opt/cbrain/deploy/apple-container/entrypoint.sh"]
