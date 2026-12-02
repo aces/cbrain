@@ -49,6 +49,27 @@ uses the forwarded portal identity to read and write `LocalStorage` on
 the portal container. The launcher installs the SSH host keys it reads
 from each container.
 
+## Run portal specs
+
+Run the current checkout’s RSpec suite, or pass a spec path and RSpec options:
+
+```sh
+deploy/apple-container/apple-container.sh test
+deploy/apple-container/apple-container.sh test spec/models/tool_spec.rb
+CI=true deploy/apple-container/apple-container.sh test spec/models/tool_spec.rb
+```
+
+Each invocation creates a disposable MariaDB and test container on a separate
+network, sets `RAILS_ENV=test`, and prepares the database using CBRAIN’s existing
+CI seed and sanity-check tasks. It copies the checkout from a read-only mount
+into the test container, so local edits are tested and generated files stay in
+the container. The image supplies the gems. Run `build` after changing Gemfiles.
+
+The command returns RSpec’s exit status and removes both containers and their
+network when it exits. Development databases and persistent volumes are separate
+from these test resources. The portal and Bourreau can keep running during tests.
+
+
 ## Persistence and rebuilds
 
 - `cbrain-db-data`: MariaDB database.
