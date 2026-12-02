@@ -31,11 +31,12 @@
 <%= form_for @message, :as => :message, :url => { :action => "create" }, :datatype => "script" do |f| -%>
 
   <%= hidden_field_tag :for_dashboard, @message.message_type.presence || "cbrain" %>
-  <%= # f.hidden_field :message_type %>
 
   <div class="generalbox">
 
-    <% # group_id is not the attribute of the Message object %>
+    <%
+       # group_id is not the attribute of the Message object
+    %>
     <%= hidden_field_tag :group_id, current_user.own_group.id %>
 
     <p>
