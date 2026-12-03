@@ -425,6 +425,22 @@ fr:
           Les barres de progression de cette page ne sont <strong>pas en direct</strong>, il
           faut cliquer sur le bouton <em>Rafraîchir</em> pour obtenir une mise à jour
           de l'avancement de vos activités.
+        about_general_top_html: |
+          <p class="long_paragraphs">
+          Cette page affiche les « activités en arrière-plan » sous forme de barres de progression. Chaque
+          activité applique une opération unique à un ensemble d'éléments (généralement,
+          des fichiers ou des tâches). Ces activités résultent souvent du clic
+          sur des boutons dans d'autres pages, lorsque vous recevez un message indiquant <em>qu'une action
+          a été lancée en arrière-plan</em>. Les activités en cours
+          sont affichées avec des bordures lumineuses. Les opérations individuelles au sein d'une
+          activité peuvent réussir ou échouer. Parfois, l'échec n'est pas
+          significatif (par ex. tenter de compresser un fichier déjà compressé).
+          <p class="long_paragraphs">
+          Vous pouvez annuler des activités, mais rappelez-vous que les activités annulées
+          ne peuvent jamais être relancées. Vous devrez refaire l'opération
+          qui a créé l'activité.
+          <p class="long_paragraphs">
+          Les anciennes activités terminées sont généralement supprimées après une semaine et disparaîtront de cette liste.
       progress_counts:
         failed: Échecs=%{count}
         ok: Réussis=%{count}
@@ -1065,10 +1081,10 @@ fr:
       all_on: 'Tous sur %{name} : '
       entries_and_files_html: "%{entries}&nbsp;/&nbsp;%{files}"
       entry:
-        one: 1 entrée
+        one: "%{count} entrée"
         other: "%{count} entrées"
       file:
-        one: 1 fichier
+        one: "%{count} fichier"
         other: "%{count} fichiers"
       headings:
         filter: 'Filtrer ce rapport : fichiers rapportés au-dessus...'
@@ -1923,20 +1939,20 @@ fr:
     offsets:
       big_bang: Le Big Bang
       days_ago:
-        one: Il y a 1 jour
+        one: Il y a %{count} jour
         other: Il y a %{count} jours
       hours_ago:
-        one: Il y a 1 heure
+        one: Il y a %{count} heure
         other: Il y a %{count} heures
       months_ago:
-        one: Il y a 1 mois
+        one: Il y a %{count} mois
         other: Il y a %{count} mois
       right_now: À l'instant
       weeks_ago:
-        one: Il y a 1 semaine
+        one: Il y a %{count} semaine
         other: Il y a %{count} semaines
       years_ago:
-        one: Il y a 1 an
+        one: Il y a %{count} an
         other: Il y a %{count} ans
   delete: Supprimer
   deleted_non_existing_parentheses: "(Supprimé/Non existant)"
@@ -1984,7 +2000,7 @@ fr:
         revision: Révision
         user: Utilisateur
       message_count:
-        one: 1 message
+        one: "%{count} message"
         other: "%{count} messages"
       submit:
         delete_checked: Supprimer les exceptions sélectionnées
@@ -2044,7 +2060,7 @@ fr:
         create_project: Créer un projet
         large_buttons: Grands boutons
         project_count:
-          one: 1 projet
+          one: "%{count} projet"
           other: "%{count} projets"
         small_buttons: Petits boutons
     index:
@@ -2216,7 +2232,7 @@ fr:
         files: 'Fichiers :'
         tasks: 'Tâches :'
         user_count:
-          one: 1 utilisateur
+          one: "%{count} utilisateur"
           other: "%{count} utilisateurs"
       tasks: 'Tâches :'
     view_list:
@@ -2388,7 +2404,7 @@ fr:
         system: Système
       mark_as_html: Marquer&nbsp;comme&nbsp;%{state}
       message_count:
-        one: 1 message
+        one: "%{count} message"
         other: "%{count} messages"
       time_ago:
         one_day: Un jour
@@ -2413,7 +2429,7 @@ fr:
     index:
       title: Centre de messagerie
       unread_count:
-        one: 1 message non lu
+        one: "%{count} message non lu"
         other: "%{count} messages non lus"
     message_details:
       paragraphs:
@@ -2650,13 +2666,13 @@ fr:
         refresh_btn: Actualiser le rapport
       counters:
         entry:
-          one: 1 entrée
+          one: "%{count} entrée"
           other: "%{count} entrées"
         file:
-          one: 1 fichier
+          one: "%{count} fichier"
           other: "%{count} fichiers"
         file_unk:
-          one: 1 fichier (taille inconnue
+          one: "%{count} fichier (taille inconnue)"
           other: "%{count} fichiers (taille inconnue)"
         total: Total
       empty_state:
@@ -2785,16 +2801,16 @@ fr:
       exceptions:
         logged: 'Exceptions internes enregistrées :'
         past_day:
-          one: 1 exception au cours de la dernière journée.
+          one: "%{count} exception au cours de la dernière journée."
           other: "%{count} exceptions de la dernière journée."
         past_three_days:
-          one: 1 exception au cours des trois derniers jours.
+          one: "%{count} exception au cours des trois derniers jours."
           other: "%{count} exceptions au cours des trois derniers jours."
         past_week:
-          one: 1 exception au cours de la dernière semaine.
+          one: "%{count} exception au cours de la dernière semaine."
           other: "%{count} exceptions au cours de la dernière semaine."
         total:
-          one: 1 exception au total.
+          one: "%{count} exception au total."
           other: "%{count} exceptions au total."
       headings:
         account_info: Informations sur le compte
@@ -2920,7 +2936,7 @@ fr:
         all_users_in_project: "(Pour tous les utilisateurs du projet)"
       links:
         config_count:
-          one: 1 configuration de quota CPU
+          one: "%{count} configuration de quota CPU"
           other: "%{count} configurations de quota CPU"
       varies_by_server: "(Varie selon le serveur)"
     cpu_report:
@@ -2959,7 +2975,7 @@ fr:
       disk_usage_html: "(%{size} et %{files} fichiers)"
       links:
         config_count:
-          one: 1 configuration de quota disque
+          one: "%{count} configuration de quota disque"
           other: "%{count} configurations de quota disque"
         show_edit: Afficher/Modifier
         table: Tableau
@@ -3199,7 +3215,7 @@ fr:
         file_deltas: Variations de fichiers
       total: Total
       usage_record_count:
-        one: 1 enregistrement d'utilisation
+        one: "%{count} enregistrement d'utilisation"
         other: "%{count} enregistrements d'utilisation"
     second: seconde
   rich_ui:
@@ -3758,7 +3774,7 @@ fr:
         Cela se fait depuis la page 'Mon compte' de l'utilisateur.
       bourreau_not_available: 'Attention : le serveur de calcul ''%{name}'' de cette tâche n''est pas disponible pour le moment.'
       launching:
-        one: Lancement d'une tâche %{pretty_name} en arrière-plan.
+        one: Lancement de %{count} tâche %{pretty_name} en arrière-plan.
         other: Lancement de %{count} tâches %{pretty_name} en arrière-plan.
       list_refreshed: La liste des tâches a été rafraîchie.
       no_access_to: Vous n'avez pas accès à ce %{type}.
@@ -4100,7 +4116,7 @@ fr:
         one: "%{count} tâche :"
         other: "%{count} tâches :"
       tasks_without_estimates:
-        one: "(1 tâche sans estimation d'espace)"
+        one: "(%{count} tâche sans estimation d'espace)"
         other: "(%{count} tâches sans estimation d'espace)"
       titles:
         expand_batch: Développer le lot
@@ -4421,7 +4437,7 @@ fr:
         tool_list: Retour à la liste des outils
       show_edit: Afficher/Modifier
       tool_config_count:
-        one: 1 configuration d'outil
+        one: "%{count} configuration d'outil"
         other: "%{count} configurations d'outils"
   tool_version:
     one: Version de l'outil
@@ -4450,7 +4466,7 @@ fr:
         last_updated: Dernière mise à jour
       datas:
         cpu_count:
-          one: 1 CPU
+          one: "%{count} CPU"
           other: "%{count} CPUs"
       headings:
         available_to_project: Disponible pour les membres du projet
@@ -4485,7 +4501,7 @@ fr:
         cbrain_task_class_name: Sous-classe de PortalTask implémentant cet outil.
       version_config_name: configuration de version '%{name}'
       versions_configured:
-        one: 1 version configurée.
+        one: "%{count} version configurée."
         other: "%{count} versions configurées."
     index:
       title: Outils
@@ -4544,7 +4560,7 @@ fr:
         create_new_tool: Créer un nouvel outil
         tool_versions_list: Liste des versions d'outil
         version_count:
-          one: "(1 version)"
+          one: "(%{count} version)"
           other: "(%{count} versions)"
       titles:
         autoload_tools: Enregistre toutes les sous-classes de PortalTask en tant qu'outils
@@ -4896,7 +4912,7 @@ fr:
         tags: Labels
         type_icon: Icône de type
       entry:
-        one: 1 entrée
+        one: "%{count} entrée"
         other: "%{count} entrées"
       own_files_only: "(fichiers personnels uniquement)"
       search_by_name: 'Rechercher par nom :'
@@ -5139,12 +5155,12 @@ fr:
         locked_count: "%{count} verrouillé(s)"
       locked: Verrouillé
       project_count:
-        one: 1 projet
+        one: "%{count} projet"
         other: "%{count} projets"
       role: Rôle
       unlocked: Déverrouillé
       user_count:
-        one: 1 utilisateur
+        one: "%{count} utilisateur"
         other: "%{count} utilisateurs"
   version:
     one: Version

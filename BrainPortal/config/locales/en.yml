@@ -425,6 +425,24 @@ en:
           The progress bars in this page are <strong>not live</strong>, so
           you need to click the <em>Refresh</em> button to get an update
           on the progress of your activities.
+        about_general_top_html: |
+          <p class="long_paragraphs">
+          This page shows "background activities" as progress bars. Each
+          activity applies a single operation to a set of things (usually,
+          files or tasks). These activities are often the result of clicking
+          on buttons in other pages, when you get a message that <em>something
+          was started in background</em>. Activities that are in progress
+          are shown with glowing borders. Individual operations within an
+          activity can succeed or fail. Sometimes, the failure is not
+          significant (e.g. trying to compress a file that is already
+          compressed).
+          <p class="long_paragraphs">
+          You can cancel activities, but remember that cancelled activities
+          can never be restarted. You will have to redo whatever operation
+          created the activity.
+          <p class="long_paragraphs">
+          Older, finished "background activities" are generally cleaned
+          up after one week and will disappear from this list.
       progress_counts:
         failed: Failed=%{count}
         ok: OK=%{count}

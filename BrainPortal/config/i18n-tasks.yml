@@ -82,6 +82,8 @@ search:
     - app/assets/builds
     - app/assets/javascripts/chosen_1.8.7.jquery.min.js
     - cbrain_plugins/installed-plugins
+    - cbrain_plugins/cbrain-plugins-neuro
+    - cbrain_plugins/cbrain-plugins-exercise
 
   ## Alternatively, the only files or `File.fnmatch patterns` to search in `paths`:
   ## If specified, this settings takes priority over `exclude`, but `exclude` still applies.
