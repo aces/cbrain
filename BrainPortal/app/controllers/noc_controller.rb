@@ -29,6 +29,8 @@ class NocController < ApplicationController
   skip_before_action :check_if_locked
   before_action      :fetch_ip_address
 
+  def allow_browser(_) ; true ; end  # this cancels all browser version checks from ApplicationController
+
   # Provides a graphical snapshot of activity
 
   def daily
