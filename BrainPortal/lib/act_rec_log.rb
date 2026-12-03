@@ -226,14 +226,15 @@ module ActRecLog
 
       # Prepare the string for the class or module name, as in "[ModuleName] "
       # This is guessed by camelizing the file name before the '.rb' extension.
-      calling_file   = calling_info.match(/\/([^\/]+).rb:\d+:in/) ? $1 : nil
-      calling_class  = calling_file.present? ? "[#{calling_file.camelize}] " : nil
+      calling_file   = calling_info.match(/\/([^\/]+).rb:\d+:in/) ? $1 : ""
+      calling_class  = calling_file.present? ? "[#{calling_file.camelize}] " : ""
       calling_class  = "" if ! options[:show_class]
 
       # Prepare the string for the method name, as in "methodname() "
       calling_method = options[:prefix] || ( calling_info.match(/in .(.*)'/) ? ($1 + "() ") : "unknown() " )
-      calling_method = "" if ! options[:show_method]
       calling_method.sub!(/(block|rescue).*? in /, "")
+      calling_method.sub!(/.*#/,"")  # from "Klass#name()" to just "name()"
+      calling_method = "" if ! options[:show_method]
 
       # Prepare the log and message
       log = use_internal ? @tmp_internal_log : arl.log
