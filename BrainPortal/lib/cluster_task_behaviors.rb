@@ -457,6 +457,7 @@ module ClusterTaskBehaviors
       is_local      = true
       self.addlog("Input file '#{userfile.name}' is on a local Singularity overlay")
     else
+      self.addlog("Syncing input file '#{userfile.name}'") if userfile.local_sync_status&.status != 'InSync'
       userfile.sync_to_cache
       userfile_path  = Pathname.new(userfile.cache_full_path)
     end
