@@ -1,6 +1,17 @@
 
 ## CBRAIN/NeuroHub Release Notes
 
+#### Version 8.0.0 Released 2026-12-08
+
+This release upgrades the entire codebase to Rails 8.1.3,
+and supports Ruby 4.0.
+
+The NeuroHub alternative 'skin' or interface, introduced
+in version 6.0.0 in 2020, has been completely removed.
+
+There are no other significant changes in the behavior or
+appearance of CBRAIN.
+
 #### Version 7.2.0 Released 2026-10-06
 
 This release supports internationalisation (i18n).
