@@ -10,7 +10,7 @@
 # As for the portal, the Gemfile.lock is copied when it exists;
 # otherwise the bundle is resolved at build time.
 
-ARG RUBY_VERSION=4.0.9
+ARG RUBY_VERSION=4.0.10
 FROM ruby:${RUBY_VERSION}
 
 # System packages:

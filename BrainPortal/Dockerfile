@@ -6,7 +6,7 @@
 # the versions the bind-mounted app will ask for. Without it, the bundle
 # is resolved at build time (and the lock is generated in the image).
 
-ARG RUBY_VERSION=4.0.9
+ARG RUBY_VERSION=4.0.10
 FROM ruby:${RUBY_VERSION}
 
 # System packages needed to compile/run the gems in the Gemfile:

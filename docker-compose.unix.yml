@@ -43,7 +43,7 @@ services:
       context: ./BrainPortal
       dockerfile: Dockerfile
       args:
-        RUBY_VERSION: 4.0.9
+        RUBY_VERSION: 4.0.10
         CBRAIN_UID: ${CBRAIN_UID:-1000}
         CBRAIN_GID: ${CBRAIN_GID:-1000}
     # Fixed hostname: CBRAIN names its SSH agent files after the host
@@ -121,7 +121,7 @@ services:
       context: ./Bourreau
       dockerfile: Dockerfile
       args:
-        RUBY_VERSION: 4.0.9
+        RUBY_VERSION: 4.0.10
         CBRAIN_UID: ${CBRAIN_UID:-1000}
         CBRAIN_GID: ${CBRAIN_GID:-1000}
     hostname: bourreau

@@ -3,7 +3,7 @@
 # Emulated HPC for CBRAIN development: one image for every Slurm role.
 # The entrypoint argument selects the role: slurmdbd, slurmctld or slurmd.
 #
-# Same Debian release as the Bourreau image (ruby:4.0.9 is trixie), so
+# Same Debian release as the Bourreau image (ruby:4.0.10 is trixie), so
 # the Bourreau's slurm-client matches these daemons' version.
 
 FROM debian:trixie-slim
