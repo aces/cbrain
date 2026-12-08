@@ -154,7 +154,7 @@ class CbrainBootValidations
     #
     # Rake Exceptions By First Argument
     #
-    skip_validations_for = [ /^db:/, /^cbrain:plugins/, /^cbrain:test/, /^route/, /^assets/, /^cbrain:nagios/, /^cbrain:boutiques:rewrite/ ]
+    skip_validations_for = [ /^db:/, /^cbrain:plugins/, /^cbrain:test/, /^route/, /^assets/, /^cbrain:nagios/, /^cbrain:boutiques:rewrite/, /\Acbrain:openapi(?::(?:guide|yaml))?\z/ ]
     first_arg = ARGV.detect { |x| x =~ /^[\w:]+/i } # first thing that looks like abc:def:ghi
     if first_arg.blank?
       puts "Warning: please run rake tasks with 'rake', not 'rails'."

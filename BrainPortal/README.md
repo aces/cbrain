@@ -39,3 +39,41 @@ resource in BrainPortal are:
 - **Bourreau** Represents a remote execution server for processing tasks.
                  All CbrainTask requests are sent to one of these.
 
+## Generate OpenAPI and RDoc
+
+From the repository root, with BrainPortal configured and its bundle installed:
+
+```sh
+cd BrainPortal
+bundle exec rake cbrain:openapi:yaml > /tmp/cbrain-8.0.0-openapi.yaml
+bundle exec rake cbrain:openapi:guide > doc/http_api.md
+bundle exec rake doc:brainportal
+```
+
+The [generator](lib/cbrain_openapi.rb) builds the CBRAIN 8 OpenAPI 3.0.3
+document from Rails routes and [per-controller operation metadata](lib/cbrain_openapi_metadata/).
+Each file is named for its controller, such as `tags.rb` for `TagsController`,
+and keys operations by action and HTTP verb.
+Schemas and authentication are defined in the [shared metadata](lib/cbrain_openapi_metadata.rb).
+Each operation's description comes from the first paragraph of the Ruby
+comment immediately above its controller action. Later paragraphs can explain
+implementation details. Keep parameters, schemas, and responses in the
+structured metadata.
+The guide uses the same document. Open `doc/brainportal/index.html` and select
+`http_api.md` under Pages to read it. Use `bundle exec rake cbrain:openapi` for JSON.
+
+The 7.0.0 Swagger YAML served as a reference when drafting the v8 metadata.
+The request specs compare the operation list against that historical contract.
+The developer tasks generate 46 operations, covering the 45 previously
+documented operations plus PATCH for tag updates.
+
+With the v8 test database configured, run the request specs:
+
+```sh
+bundle exec rspec spec/requests/api_contract_spec.rb spec/requests/tags_spec.rb
+```
+
+These specs check the authentication response for each published operation,
+with authenticated cases for sessions, collections, selected records, and
+all tag operations. The legacy [API fixtures](test_api/README.md) provide
+additional scenarios for file and task workflows.

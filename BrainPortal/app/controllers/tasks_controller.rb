@@ -29,7 +29,8 @@ class TasksController < ApplicationController
 
   before_action :login_required
 
-  def index #:nodoc:
+  # Lists tasks accessible to the authenticated user.
+  def index
     @scope      = scope_from_session
 
     # Default sorting order and batch mode
@@ -122,9 +123,11 @@ class TasksController < ApplicationController
   end
 
 
+  # Returns a task's status, restartability, and results location.
+  #
   # GET /tasks/1
   # GET /tasks/1.xml
-  def show #:nodoc:
+  def show
     task_id     = params[:id]
     @scope      = scope_from_session('tasks#index')
 
@@ -354,7 +357,8 @@ class TasksController < ApplicationController
 
   end
 
-  def create #:nodoc:
+  # Creates a task.
+  def create
     flash[:notice]     = ""
     flash[:error]      = ""
     flash.now[:notice] = ""
@@ -702,6 +706,9 @@ class TasksController < ApplicationController
     redirect_to :action => :index, :format  => request.format.to_sym
   end
 
+  # Applies an operation to tasks selected by task or batch ID. Supported
+  # operations include deleting and archiving tasks.
+  #
   # This action handles requests to modify the status of a given task.
   # Potential operations are:
   # [*Hold*] Put the task on hold (while it is queued).
