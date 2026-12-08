@@ -1,0 +1,13 @@
+# Omakase Ruby styling for Rails
+inherit_gem: { rubocop-rails-omakase: rubocop.yml }
+
+AllCops:
+  Exclude:
+    # Symlinks into the plugin packages: avoid linting the same files twice
+    - "cbrain_plugins/installed-plugins/**/*"
+    # Externally maintained plugin packages lint themselves
+    - "cbrain_plugins/cbrain-plugins-exercise/**/*"
+    - "db/schema.rb"
+    - "vendor/**/*"
+    - "tmp/**/*"
+    - "node_modules/**/*"
