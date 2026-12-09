@@ -43,5 +43,12 @@ class Tag < ApplicationRecord
   belongs_to              :group
 
   api_attr_visible        :name, :user_id, :group_id
+
+  API_FIELD_DESCRIPTIONS = {
+    "id" => "Unique identifier for the tag",
+    "name" => "Name of the tag. This holds all the information about what the tag is supposed to indicate about your files.",
+    "user_id" => "The ID of the user that the tag belongs to.",
+    "group_id" => "The ID of the group that the tag belongs to."
+  }.freeze
 end
 

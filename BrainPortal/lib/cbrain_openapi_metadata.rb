@@ -14,99 +14,6 @@ module CbrainOpenapiMetadata
        "properties" =>
         {"user_id" => {"type" => "integer", "format" => "int64"},
          "cbrain_api_token" => {"type" => "string"}}},
-     "User" =>
-      {"type" => "object",
-       "properties" =>
-        {"id" =>
-          {"type" => "integer", "format" => "int64", "description" => "Unique numerical ID for the user."},
-         "login" => {"type" => "string", "description" => "UNIX-style username."},
-         "password" => {"type" => "string", "format" => "password", "description" => "Password field"},
-         "password_confirmation" =>
-          {"type" => "string",
-           "format" => "password",
-           "description" => "Password field (generally same as 'password')"},
-         "full_name" => {"type" => "string", "description" => "Full name of the user."},
-         "email" => {"type" => "string", "description" => "email address of the user."},
-         "city" => {"type" => "string", "description" => "city where the user is located"},
-         "country" => {"type" => "string", "description" => "country where the user is located"},
-         "time_zone" => {"type" => "string", "description" => "time-zone (should make it this an enum)"},
-         "type" =>
-          {"type" => "string",
-           "default" => "NormalUser",
-           "description" => "Classification of user permission level"},
-         "site_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "ID of the site affiliation for the user."},
-         "last_connected_at" =>
-          {"type" => "string",
-           "format" => "dateTime",
-           "description" => "time of last connection by the user. (can be empty)"},
-         "account_locked" =>
-          {"type" => "boolean", "description" => "Whether or not the account is locked."}}},
-     "ToolConfig" =>
-      {"type" => "object",
-       "properties" =>
-        {"id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "Unique numerical ID for the ToolConfig."},
-         "version_name" => {"type" => "string", "description" => "the version name of the configuration"},
-         "description" => {"type" => "string", "description" => "a description of the configuration"},
-         "tool_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "the ID of the tool associated with this configuration"},
-         "bourreau_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" =>
-            "The ID of the execution server where this tool\n" + "configuration is available.\n"},
-         "group_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "the ID of the project controlling access to this ToolConfig"},
-         "ncpus" =>
-          {"type" => "integer",
-           "format" => "int32",
-           "description" =>
-            "A hint at how many CPUs the CBRAIN task will allocate\n" + "to run this tool configuration\n"}}},
-     "Tag" =>
-      {"type" => "object",
-       "properties" =>
-        {"id" => {"type" => "integer", "format" => "int64", "description" => "Unique identifier for the tag"},
-         "name" =>
-          {"type" => "string",
-           "description" =>
-            "Name of the tag. This holds all the information about what the tag is supposed to indicate about your files.\n"},
-         "user_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "The ID of the user that the tag belongs to.\n"},
-         "group_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "The ID of the group that the tag belongs to.\n"}}},
-     "Bourreau" =>
-      {"type" => "object",
-       "properties" =>
-        {"id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "Unique numerical ID for the bourreau."},
-         "name" => {"type" => "string", "description" => "Name given by the creator to the bourreau."},
-         "user_id" =>
-          {"type" => "integer", "format" => "int64", "description" => "ID of the creator of the bourreau."},
-         "group_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "ID of the group allowed to use the bourreau."},
-         "online" => {"type" => "string", "format" => "boolean", "description" => "online"},
-         "read_only" =>
-          {"type" => "string",
-           "format" => "boolean",
-           "description" => "Specifies whether the bourreau is read-only or can be modified."},
-         "description" => {"type" => "string", "description" => "Description of the bourreau."}}},
      "DataProvider" =>
       {"type" => "object",
        "properties" =>
@@ -139,27 +46,6 @@ module CbrainOpenapiMetadata
          "is_fast_syncing" => {"type" => "string", "format" => "boolean"},
          "allow_file_owner_change" => {"type" => "string", "format" => "boolean"},
          "content_storage_shared_between_users" => {"type" => "string", "format" => "boolean"}}},
-     "Group" =>
-      {"type" => "object",
-       "properties" =>
-        {"id" => {"type" => "integer", "format" => "int64", "description" => "ID number of the group."},
-         "name" => {"type" => "string", "description" => "Name of the group."},
-         "description" => {"type" => "string", "description" => "Description of the group."},
-         "type" => {"type" => "string", "description" => "Type of group."},
-         "site_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "ID of the site associated with the group."},
-         "creator_id" =>
-          {"type" => "integer",
-           "format" => "int64",
-           "description" => "ID of the User who created the group.\n"},
-         "invisible" =>
-          {"type" => "boolean",
-           "description" =>
-            "Specifies whether or not the group is visible to Normal Users.\n" +
-            "Invisible groups exist to specify levels of access to Userfiles,\n" +
-            "DataProviders and Bourreaux.\n"}}},
      "Userfile" =>
       {"type" => "object",
        "properties" =>
@@ -273,26 +159,6 @@ module CbrainOpenapiMetadata
            "description" =>
             "ID of the userfile created as part of the archival process, if the working directory of the task has been archived."},
          "description" => {"type" => "string", "description" => "Description of the Task."}}},
-     "Tool" =>
-      {"type" => "object",
-       "properties" =>
-        {"id" =>
-          {"type" => "integer", "format" => "int64", "description" => "Unique identifier for the Tool."},
-         "name" => {"type" => "string", "description" => "Name of the Tool."},
-         "user_id" => {"type" => "integer", "format" => "int64", "description" => "Creator of the Tool."},
-         "group_id" =>
-          {"type" => "integer", "format" => "int64", "description" => "Group that has access to the Tool."},
-         "category" => {"type" => "string", "description" => "Category of the Tool"},
-         "cbrain_task_class_name" =>
-          {"type" => "string",
-           "description" =>
-            "The name of the Task class that will be created when jobs are launched using the Tool."},
-         "select_menu_text" => {"type" => "string", "description" => "Text that appears for Tool selection."},
-         "description" => {"type" => "string", "description" => "Description of the Tool."},
-         "url" =>
-          {"type" => "string",
-           "description" =>
-            "URL of the website that describes the Tool and possibly has code for the Tool."}}},
      "RegistrationInfo" =>
       {"type" => "object",
        "properties" =>
@@ -330,20 +196,64 @@ module CbrainOpenapiMetadata
          "symbolic_type" => {"type" => "string", "description" => "one of :regular, :symlink, :directory"},
          "atime" => {"type" => "integer", "description" => "access time (an int, since Epoch)"},
          "mtime" => {"type" => "integer", "description" => "modification time (an int, since Epoch)"}}},
+     "UserWithPublicKey" =>
+      { "allOf" => [
+          { "$ref" => "#/components/schemas/User" },
+          { "type" => "object",
+            "properties" => { "public_key" => { "type" => "string", "nullable" => true,
+                                                 "description" => "The user's SSH public key." } } }
+        ] },
      "UserModReq" =>
-      {"type" => "object",
-       "properties" =>
-        {"user" => {"$ref" => "#/components/schemas/User"},
-         "no_password_reset_needed" =>
-          {"description" => "For new user accounts, the user must reset the password at first login",
-           "type" => "integer",
-           "default" => 0},
-         "force_password_reset" =>
-          {"description" => "For existing accounts, boolean to force a password change",
-           "type" => "boolean"}}},
-     "TagModReq" => {"type" => "object", "properties" => {"tag" => {"$ref" => "#/components/schemas/Tag"}}},
+      { "type" => "object",
+        "properties" => {
+          "user" => {
+            "type" => "object",
+            "properties" => {
+              "login" => { "type" => "string" },
+              "password" => { "type" => "string", "format" => "password" },
+              "password_confirmation" => { "type" => "string", "format" => "password" },
+              "full_name" => { "type" => "string" },
+              "email" => { "type" => "string" },
+              "city" => { "type" => "string" },
+              "country" => { "type" => "string" },
+              "time_zone" => { "type" => "string" },
+              "type" => { "type" => "string", "default" => "NormalUser" },
+              "site_id" => { "type" => "integer", "format" => "int64" },
+              "account_locked" => { "type" => "boolean" },
+              "group_ids" => { "type" => "array", "items" => { "type" => "integer", "format" => "int64" } },
+              "access_profile_ids" => { "type" => "array", "items" => { "type" => "integer", "format" => "int64" } }
+            }
+          },
+          "no_password_reset_needed" => { "type" => "integer", "default" => 0,
+                                          "description" => "Set to 1 to skip the first-login password reset." },
+          "force_password_reset" => { "type" => "boolean", "description" => "Require a password change on next login." }
+        } },
+     "TagModReq" =>
+      { "type" => "object",
+        "properties" => {
+          "tag" => { "type" => "object",
+                     "properties" => {
+                       "name" => { "type" => "string" },
+                       "user_id" => { "type" => "integer", "format" => "int64" },
+                       "group_id" => { "type" => "integer", "format" => "int64" }
+                     } }
+        } },
      "GroupModReq" =>
-      {"type" => "object", "properties" => {"group" => {"$ref" => "#/components/schemas/Group"}}},
+      { "type" => "object",
+        "properties" => {
+          "group" => { "type" => "object",
+                       "properties" => {
+                         "name" => { "type" => "string" },
+                         "description" => { "type" => "string" },
+                         "not_assignable" => { "type" => "boolean" },
+                         "site_id" => { "type" => "integer", "format" => "int64" },
+                         "creator_id" => { "type" => "integer", "format" => "int64" },
+                         "invisible" => { "type" => "boolean" },
+                         "track_usage" => { "type" => "boolean" },
+                         "public" => { "type" => "boolean" },
+                         "user_ids" => { "type" => "array", "items" => { "type" => "integer", "format" => "int64" } }
+                       } }
+        } },
      "UserfileModReq" =>
       {"type" => "object", "properties" => {"userfile" => {"$ref" => "#/components/schemas/Userfile"}}},
      "CbrainTaskModReq" =>

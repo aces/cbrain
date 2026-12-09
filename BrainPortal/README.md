@@ -54,7 +54,10 @@ The [generator](lib/cbrain_openapi.rb) builds the CBRAIN 8 OpenAPI 3.0.3
 document from Rails routes and [per-controller operation metadata](lib/cbrain_openapi_metadata/).
 Each file is named for its controller, such as `tags.rb` for `TagsController`,
 and keys operations by action and HTTP verb.
-Schemas and authentication are defined in the [shared metadata](lib/cbrain_openapi_metadata.rb).
+The generator derives the Bourreau, Group, Tag, Tool, ToolConfig, and User
+response schemas from `api_attr_visible` and Rails column metadata. Their
+models supply field descriptions. Request bodies and computed fields are
+declared explicitly in the [shared metadata](lib/cbrain_openapi_metadata.rb).
 Each operation's description comes from the first paragraph of the Ruby
 comment immediately above its controller action. Later paragraphs can explain
 implementation details. Keep parameters, schemas, and responses in the

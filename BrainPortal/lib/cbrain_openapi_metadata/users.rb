@@ -56,7 +56,7 @@ module CbrainOpenapiMetadata
       {"200" =>
         {"description" => "An object with the CBRAIN user information",
          "content" =>
-          {"application/json" => {"schema" => {"$ref" => "#/components/schemas/User"}},
+          {"application/json" => {"schema" => {"$ref" => "#/components/schemas/UserWithPublicKey"}},
            "application/xml" => {"schema" => {"$ref" => "#/components/schemas/User"}}}},
        "404" => {"description" => "User not found with the specified ID"},
        "401" => {"description" => "No active session"}},

@@ -33,6 +33,16 @@ class Bourreau < RemoteResource
 
   api_attr_visible :name, :user_id, :group_id, :online, :read_only, :description
 
+  API_FIELD_DESCRIPTIONS = {
+    "id" => "Unique numerical ID for the bourreau.",
+    "name" => "Name given by the creator to the bourreau.",
+    "user_id" => "ID of the creator of the bourreau.",
+    "group_id" => "ID of the group allowed to use the bourreau.",
+    "online" => "online",
+    "read_only" => "Specifies whether the bourreau is read-only or can be modified.",
+    "description" => "Description of the bourreau."
+  }.freeze
+
   validates :active_resource_control_port, numericality: { only_integer: true, greater_than: 1024, less_than: 65536 }, allow_blank: true
 
   validates_format_of :reverse_service_user, :with => /\A\w[\w\-\.]*\z/,

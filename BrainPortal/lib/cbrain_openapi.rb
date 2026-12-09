@@ -1,6 +1,8 @@
 require_relative "cbrain_openapi_metadata"
 
 module CbrainOpenapi
+  MODEL_RESPONSE_SCHEMAS = %w[Bourreau Group Tag Tool ToolConfig User].freeze
+
   def self.document
     routes = Rails.application.routes.routes.group_by do |route|
       [route.defaults[:controller], route.defaults[:action], route.verb.downcase]
@@ -42,10 +44,39 @@ module CbrainOpenapi
       "info" => CbrainOpenapiMetadata::INFO.merge("version" => CbrainOpenapiMetadata::VERSION),
       "servers" => [{ "url" => "/" }],
       "paths" => paths,
-      "components" => CbrainOpenapiMetadata::COMPONENTS,
+      "components" => CbrainOpenapiMetadata::COMPONENTS.merge(
+        "schemas" => CbrainOpenapiMetadata::COMPONENTS.fetch("schemas").merge(
+          MODEL_RESPONSE_SCHEMAS.to_h { |name| [name, model_schema(name.constantize)] }
+        )
+      ),
       "security" => [{ "BrainPortalSession" => [] }]
     }
   end
+
+  def self.model_schema(model)
+    properties = model.cumulative_api_attr_visible.to_h do |name|
+      column = model.columns_hash.fetch(name)
+      schema = case column.type
+      when :string, :text
+        { "type" => "string" }
+      when :integer, :bigint
+        format = name == "id" || name.end_with?("_id") || column.limit.to_i >= 8 ? "int64" : "int32"
+        { "type" => "integer", "format" => format }
+      when :boolean
+        { "type" => "boolean" }
+      when :datetime
+        { "type" => "string", "format" => "date-time" }
+      else
+        raise ArgumentError, "Unsupported OpenAPI type #{column.type} for #{model.name}.#{name}"
+      end
+      schema["nullable"] = true if column.null
+      description = model::API_FIELD_DESCRIPTIONS[name]
+      schema["description"] = description if description
+      [name, schema]
+    end
+    { "type" => "object", "properties" => properties }
+  end
+  private_class_method :model_schema
 
   def self.route_path(route)
     route.path.spec.to_s.sub(/\(\.:format\)\z/, "").gsub(/:(\w+)/, '{\1}')
