@@ -69,9 +69,9 @@
 <%
   user_by_lock_status_hash = @users
     .sort { |a,b| a.login.casecmp(b.login) }
-    .hashed_partition { |u| u.account_locked == false ? t('.active_users') : t('.locked_users') }
-  active_users = user_by_lock_status_hash["Active users"] || []
-  locked_users = user_by_lock_status_hash["Locked users"] || []
+    .hashed_partition { |u| u.account_locked == false ? :active : :locked }
+  active_users = user_by_lock_status_hash[:active] || []
+  locked_users = user_by_lock_status_hash[:locked] || []
 %>
 
 <!-- Active Users -->
