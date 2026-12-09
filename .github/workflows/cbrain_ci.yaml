@@ -13,7 +13,7 @@
 ###############################################################
 
 name: cbrain_ci
-on:   [ push, pull_request ]
+on:   [ push, pull_request, workflow_dispatch ]
 jobs:
   run-tests:
     name: Continuous Integration Tests
@@ -47,7 +47,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: 4.0.2
+          ruby-version: 4.0.10
 
       ###########################################################
       - name: Setup python
