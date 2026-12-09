@@ -298,6 +298,42 @@ module CbrainOpenapiMetadata
    "securitySchemes" =>
     {"BrainPortalSession" => {"type" => "apiKey", "name" => "cbrain_api_token", "in" => "query"}}}.freeze
 
+  JSON_XML = %w[application/json application/xml].freeze
+  JSON_FORM_MULTIPART = %w[application/json application/x-www-form-urlencoded multipart/form-data].freeze
+
+  def self.path_id(format: nil, description: nil)
+    schema = { "type" => "integer", "format" => format }.compact
+    { "name" => "id", "in" => "path", "description" => description, "required" => true, "schema" => schema }.compact
+  end
+
+  def self.pagination
+    [
+      ["page", "Page number when paginating. See also the per_page parameter"],
+      ["per_page", "Size of each page when paginating. See also the page parameter"]
+    ].map do |name, description|
+      { "name" => name, "in" => "query", "description" => description,
+        "required" => false, "schema" => { "type" => "integer" } }
+    end
+  end
+
+  def self.response(description, schema: nil, formats: nil, array: false)
+    result = { "description" => description }
+    result["content"] = schema_content(schema, formats, array: array) if schema
+    result
+  end
+
+  def self.request_body(schema, formats:, required:, description: nil)
+    { "required" => required, "content" => schema_content(schema, formats), "description" => description }.compact
+  end
+
+  def self.schema_content(schema, formats, array: false)
+    formats.to_h do |format|
+      ref = { "$ref" => "#/components/schemas/#{schema}" }
+      [format, { "schema" => array ? { "type" => "array", "items" => ref } : ref }]
+    end
+  end
+  private_class_method :schema_content
+
   def self.each_operation
     Dir[File.join(__dir__, "cbrain_openapi_metadata", "*.rb")].sort.each do |file|
       require file
