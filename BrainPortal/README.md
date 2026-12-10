@@ -41,11 +41,15 @@ resource in BrainPortal are:
 
 ## Generate OpenAPI and RDoc
 
+The [generated CBRAIN 8.0.0 OpenAPI YAML](public/swagger/cbrain-8.0.0-openapi.yaml)
+is stored beside the older versioned Swagger specs.
+
 From the repository root, with BrainPortal configured and its bundle installed:
 
 ```sh
 cd BrainPortal
-bundle exec rake cbrain:openapi:yaml > /tmp/cbrain-8.0.0-openapi.yaml
+bundle exec rake cbrain:openapi:yaml > public/swagger/cbrain-8.0.0-openapi.yaml.tmp &&
+  mv public/swagger/cbrain-8.0.0-openapi.yaml.tmp public/swagger/cbrain-8.0.0-openapi.yaml
 bundle exec rake cbrain:openapi:guide > doc/http_api.md
 bundle exec rake doc:brainportal
 ```
