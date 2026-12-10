@@ -33,7 +33,8 @@ class DataProvidersController < ApplicationController
   before_action :manager_role_required, :only => [:new, :create]
   before_action :admin_role_required,   :only => [:new, :create, :report, :repair]
 
-  def index #:nodoc:
+  # Lists data providers accessible to the authenticated user.
+  def index
     @scope = scope_from_session
     scope_default_order(@scope, 'name')
 
@@ -54,10 +55,12 @@ class DataProvidersController < ApplicationController
     end
   end
 
+  # Returns the data provider with the given ID.
+  #
   # GET /data_providers/1
   # GET /data_providers/1.xml
   # GET /data_providers/1.json
-  def show  #:nodoc:
+  def show
     data_provider_id = params[:id]
     @provider        = DataProvider.find(data_provider_id)
     cb_notice t('data_providers.notices.not_accessible') unless @provider.can_be_accessed_by?(current_user)
@@ -224,6 +227,8 @@ class DataProvidersController < ApplicationController
     end
   end
 
+  # Checks whether the data provider is reachable.
+  #
   # Returns information about the aliveness of +dataprovider+. First checks if a result for this
   #+dataprovider+ has been cached, if not it checks directly and updates the cache
   def is_alive
@@ -311,6 +316,9 @@ class DataProvidersController < ApplicationController
                  end
   end
 
+  # Lists files on the data provider, including unregistered files and accessible
+  # Userfiles.
+  #
   # Browse the files of a data provider.
   # This action is only available for data providers that are browsable.
   # Both registered and unregistered files will appear in the list.
@@ -411,6 +419,10 @@ class DataProvidersController < ApplicationController
 
   end
 
+  # Registers files already uploaded to the data provider as Userfiles. Specify
+  # each file's type and optionally copy or move the registered files to another
+  # provider.
+  #
   # Register a list of files (+basenames+) into CBRAIN from a given data
   # provider (parameter +id+), with types +filetypes+ under group +group_id+.
   # An optional action can be taken once registration is complete; if +auto_do+
@@ -517,6 +529,9 @@ class DataProvidersController < ApplicationController
     end
   end
 
+  # Removes Userfile records from CBRAIN and leaves their files on the data
+  # provider.
+  #
   # Unregister a list of files (+basenames+) from the given data provider.
   # The content of the files will not be affected.
   # This action accepts an optional parameter
@@ -568,6 +583,8 @@ class DataProvidersController < ApplicationController
     end
   end
 
+  # Deletes unregistered files from the data provider.
+  #
   # Delete a list of files (+basenames+) from a given CBRAIN data provider
   # (parameter +id+). This action differs from +unregister+ by not requiring
   # the files to be registered in CBRAIN. The content of the files will

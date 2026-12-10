@@ -80,7 +80,9 @@ class SessionsController < ApplicationController
     end
   end
 
-  def create #:nodoc:
+  # Authenticates a user and returns a session token. Reuses the active session if
+  # the caller is already logged in.
+  def create
     if ! api_request? # JSON is used for API calls; XML not yet fully supported
       verify_authenticity_token  # from Rails; will raise exception if not present.
     end
@@ -107,7 +109,8 @@ class SessionsController < ApplicationController
     end
   end
 
-  def show #:nodoc:
+  # Returns the active session's API token and user ID.
+  def show
     if current_user
       respond_to do |format|
         format.html { head   :ok                                                         }
@@ -119,7 +122,8 @@ class SessionsController < ApplicationController
     end
   end
 
-  def destroy #:nodoc:
+  # Ends the active session and invalidates its API token.
+  def destroy
     unless current_user
       respond_to do |format|
         format.html { redirect_to new_session_path }

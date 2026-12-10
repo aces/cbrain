@@ -32,7 +32,8 @@ class ToolConfigsController < ApplicationController
 
   spurious_params_ban_ip :boutiques_descriptor => [ :pretty ]
 
-  def index #:nodoc:
+  # Lists installed tool configurations.
+  def index
     @scope = scope_from_session
     scope_default_order(@scope, 'name')
 
@@ -87,7 +88,8 @@ class ToolConfigsController < ApplicationController
     end
   end
 
-  def show #:nodoc:
+  # Returns the configuration for a tool on a specific execution server.
+  def show
     id           = params[:id]
     @tool_config = ToolConfig.find(id)
 

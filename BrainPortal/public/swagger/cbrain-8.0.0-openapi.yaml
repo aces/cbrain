@@ -1,0 +1,2220 @@
+---
+openapi: 3.0.3
+info:
+  title: CBRAIN API
+  description: API for interacting with the CBRAIN Platform
+  license:
+    name: GNU Public License, Version 3
+    url: https://opensource.org/licenses/GPL-3.0
+  contact:
+    name: CBRAIN Development Team
+    url: https://github.com/aces/cbrain
+  version: 8.0.0
+servers:
+- url: "/"
+paths:
+  "/bourreaux":
+    get:
+      summary: Get a list of the Bourreaux available to be used by the current user.
+      tags:
+      - Bourreaux
+      parameters:
+      - name: page
+        in: query
+        description: Page number when paginating. See also the per_page parameter
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Size of each page when paginating. See also the page parameter
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: |
+            An array of Bourreau objects describing an execution
+            server available to be used by the current user.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Bourreau"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Bourreau"
+        '401':
+          description: No session created yet.
+      operationId: get_bourreaux
+      description: Lists execution servers (Bourreaux).
+      x-cbrain-action: BourreauxController#index
+  "/bourreaux/{id}":
+    get:
+      summary: Get information about a Bourreau.
+      tags:
+      - Bourreaux
+      parameters:
+      - name: id
+        in: path
+        description: ID of the Bourreau to get information on.
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: |
+            A Bourreau object with information about the status
+            of the execution server.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Bourreau"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/Bourreau"
+        '401':
+          description: No session created yet.
+      operationId: get_bourreaux_id
+      description: Returns the execution server with the given ID.
+      x-cbrain-action: BourreauxController#show
+  "/data_providers":
+    get:
+      summary: Get a list of the Data Providers available to the current user.
+      tags:
+      - DataProviders
+      parameters:
+      - name: page
+        in: query
+        description: Page number when paginating. See also the per_page parameter
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Size of each page when paginating. See also the page parameter
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: 'An array of Data Provider objects describing servers that
+            store data.
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/DataProvider"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/DataProvider"
+        '401':
+          description: No session created yet.
+      operationId: get_data_providers
+      description: Lists data providers accessible to the authenticated user.
+      x-cbrain-action: DataProvidersController#index
+  "/data_providers/{id}":
+    get:
+      summary: Get information on a particular Data Provider.
+      tags:
+      - DataProviders
+      parameters:
+      - name: id
+        in: path
+        description: ID of the Data Provider to get information on.
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: 'A Data Provider object.
+
+            '
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/DataProvider"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/DataProvider"
+        '401':
+          description: No session created yet.
+      operationId: get_data_providers_id
+      description: Returns the data provider with the given ID.
+      x-cbrain-action: DataProvidersController#show
+  "/data_providers/{id}/browse":
+    get:
+      summary: List the files on a Data Provider.
+      tags:
+      - DataProviders
+      parameters:
+      - name: id
+        in: path
+        description: The ID of the Data Provider to browse.
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: |
+            A list of files present in the Data Provider, with their associated
+            registration status, FileType, and other information.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/FileInfo"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/FileInfo"
+        '401':
+          description: No session created yet.
+        '403':
+          description: Data Provider is not browsable.
+      operationId: get_data_providers_id_browse
+      description: Lists files on the data provider, including unregistered files
+        and accessible Userfiles.
+      x-cbrain-action: DataProvidersController#browse
+  "/data_providers/{id}/register":
+    post:
+      summary: Registers a file as a Userfile in CBRAIN.
+      tags:
+      - DataProviders
+      parameters:
+      - name: id
+        in: path
+        description: The ID of the Data Provider to register files on.
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiRegistrationModReq"
+        description: Arrays containing the filenames and types to register.
+      responses:
+        '200':
+          description: Files were successfully registered.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RegistrationInfo"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/RegistrationInfo"
+        '401':
+          description: No session created yet.
+        '403':
+          description: The current user does not have access to register files.
+      operationId: post_data_providers_id_register
+      description: Registers files already uploaded to the data provider as Userfiles.
+        Specify each file's type and optionally copy or move the registered files
+        to another provider.
+      x-cbrain-action: DataProvidersController#register
+  "/data_providers/{id}/unregister":
+    post:
+      summary: Unregisters files as Userfile in CBRAIN.
+      tags:
+      - DataProviders
+      parameters:
+      - name: id
+        in: path
+        description: The ID of the Data Provider to unregister files from.
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiRegistrationModReq"
+        description: Arrays containing the filenames to unregister.
+      responses:
+        '200':
+          description: 'Files were successfully unregistered.
+
+            '
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RegistrationInfo"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/RegistrationInfo"
+        '401':
+          description: No session created yet.
+        '403':
+          description: The current user does not have access to unregister files.
+      operationId: post_data_providers_id_unregister
+      description: Removes Userfile records from CBRAIN and leaves their files on
+        the data provider.
+      x-cbrain-action: DataProvidersController#unregister
+  "/data_providers/{id}/delete":
+    post:
+      summary: Deletes unregistered files from a CBRAIN Data provider.
+      tags:
+      - DataProviders
+      parameters:
+      - name: id
+        in: path
+        description: The ID of the Data Provider to delete files from.
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiRegistrationModReq"
+        description: Arrays containing the files to delete.
+      responses:
+        '200':
+          description: Successfully launched the operation in the background to delete
+            files.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/RegistrationInfo"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/RegistrationInfo"
+        '401':
+          description: No session created yet.
+        '403':
+          description: You cannot delete files from this provider.
+      operationId: post_data_providers_id_delete
+      description: Deletes unregistered files from the data provider.
+      x-cbrain-action: DataProvidersController#delete
+  "/data_providers/{id}/is_alive":
+    get:
+      summary: Pings a Data Provider to check if it is running.
+      tags:
+      - DataProviders
+      parameters:
+      - name: id
+        in: path
+        description: The ID of the Data Provider to query.
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: Returns "true" or "false".
+          content:
+            application/json:
+              schema:
+                type: string
+            application/xml:
+              schema:
+                type: string
+        '401':
+          description: No active session
+      operationId: get_data_providers_id_is_alive
+      description: Checks whether the data provider is reachable.
+      x-cbrain-action: DataProvidersController#is_alive
+  "/groups":
+    get:
+      summary: Get a list of the Groups (projects) available to the current user.
+      tags:
+      - Groups
+      parameters:
+      - name: page
+        in: query
+        description: Page number when paginating. See also the per_page parameter
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Size of each page when paginating. See also the page parameter
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: 'A list of Group objects.
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Group"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Group"
+        '401':
+          description: No session created yet.
+      operationId: get_groups
+      description: Lists project groups accessible to the authenticated user.
+      x-cbrain-action: GroupsController#index
+    post:
+      summary: Creates a new Group.
+      tags:
+      - Groups
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/GroupModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/GroupModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/GroupModReq"
+        description: An object describing the group to create
+      responses:
+        '201':
+          description: Successfully created Group.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Group"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/Group"
+        '401':
+          description: No session created yet.
+      operationId: post_groups
+      description: Creates a project group for organizing files and tasks.
+      x-cbrain-action: GroupsController#create
+  "/groups/{id}":
+    get:
+      summary: Get information on a Group (project).
+      tags:
+      - Groups
+      parameters:
+      - name: id
+        in: path
+        description: ID of the Group to get information on.
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: 'Successfully retrieved information on the Group.
+
+            '
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Group"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/Group"
+        '401':
+          description: No Session created yet.
+      operationId: get_groups_id
+      description: Returns the project group's members, site ID, and visibility to
+        regular users.
+      x-cbrain-action: GroupsController#show
+    put:
+      summary: Update the properties of a Group (project).
+      tags:
+      - Groups
+      parameters:
+      - name: id
+        in: path
+        description: ID of the Group
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/GroupModReq"
+        description: An object with the group information to update
+      responses:
+        '200':
+          description: Group updated successfully.
+        '401':
+          description: No session created yet.
+        '403':
+          description: Current user is forbidden from editing this group.
+      operationId: put_groups_id
+      description: Updates the project group's membership, site, or visibility to
+        regular users.
+      x-cbrain-action: GroupsController#update
+    delete:
+      summary: Deletes a Group (project).
+      tags:
+      - Groups
+      parameters:
+      - name: id
+        in: path
+        description: ID of the Group to delete.
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Successfully deleted the Group (project).
+        '401':
+          description: No Session created yet.
+      operationId: delete_groups_id
+      description: Deletes a project group that has no associated Userfiles.
+      x-cbrain-action: GroupsController#destroy
+  "/session":
+    post:
+      summary: Create a new session
+      security: []
+      tags:
+      - Sessions
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                login:
+                  type: string
+                  description: The username of the user trying to connect.
+                password:
+                  type: string
+                  format: password
+                  description: The password of the user
+              required:
+              - login
+              - password
+      responses:
+        '200':
+          description: An object with the API token and the CBRAIN user ID
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SessionInfo"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/SessionInfo"
+        '401':
+          description: Password authentication failed.
+      operationId: post_session
+      description: Authenticates a user and returns a session token. Reuses the active
+        session if the caller is already logged in.
+      x-cbrain-action: SessionsController#create
+    get:
+      summary: Get session information
+      tags:
+      - Sessions
+      responses:
+        '200':
+          description: An object with the API token and the CBRAIN user ID
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/SessionInfo"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/SessionInfo"
+        '401':
+          description: No session created yet.
+      operationId: get_session
+      description: Returns the active session's API token and user ID.
+      x-cbrain-action: SessionsController#show
+    delete:
+      summary: Destroy the current session
+      tags:
+      - Sessions
+      responses:
+        '200':
+          description: Session terminated
+        '401':
+          description: No session created yet.
+      operationId: delete_session
+      description: Ends the active session and invalidates its API token.
+      x-cbrain-action: SessionsController#destroy
+  "/tags":
+    get:
+      operationId: listTags
+      summary: List tags
+      responses:
+        '200':
+          description: An array of tags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Tag"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Tag"
+        '401':
+          description: No active session
+      tags:
+      - Tags
+      description: Lists the authenticated user's tags.
+      x-cbrain-action: TagsController#index
+    post:
+      operationId: createTag
+      summary: Create a tag
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tag
+              properties:
+                tag:
+                  type: object
+                  required:
+                  - name
+                  properties:
+                    name:
+                      type: string
+                    user_id:
+                      type: integer
+                      format: int64
+                    group_id:
+                      type: integer
+                      format: int64
+      responses:
+        '201':
+          description: The created tag
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Tag"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/Tag"
+        '401':
+          description: No active session
+        '422':
+          description: Tag validation failed
+      tags:
+      - Tags
+      description: Creates a tag using a `tag` object with a required `name` and optional
+        `user_id` and `group_id`.
+      x-cbrain-action: TagsController#create
+  "/tags/{id}":
+    get:
+      operationId: getTag
+      summary: Get a tag by ID
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: The requested tag
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Tag"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/Tag"
+        '401':
+          description: No active session
+        '404':
+          description: No tag with this ID was found among the current user's tags
+      tags:
+      - Tags
+      description: Looks up a tag among the authenticated user's tags.
+      x-cbrain-action: TagsController#show
+    patch:
+      operationId: updateTagPatch
+      summary: Update a tag
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tag
+              properties:
+                tag:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    user_id:
+                      type: integer
+                      format: int64
+                    group_id:
+                      type: integer
+                      format: int64
+      responses:
+        '200':
+          description: The tag was updated. The response body is empty.
+        '401':
+          description: No active session
+        '404':
+          description: No tag with this ID was found among the current user's tags
+        '422':
+          description: Tag validation failed
+      tags:
+      - Tags
+      description: Updates a tag owned by the authenticated user. Send changes inside
+        a `tag` object.
+      x-cbrain-action: TagsController#update
+    put:
+      operationId: updateTagPut
+      summary: Update a tag
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - tag
+              properties:
+                tag:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                    user_id:
+                      type: integer
+                      format: int64
+                    group_id:
+                      type: integer
+                      format: int64
+      responses:
+        '200':
+          description: The tag was updated. The response body is empty.
+        '401':
+          description: No active session
+        '404':
+          description: No tag with this ID was found among the current user's tags
+        '422':
+          description: Tag validation failed
+      tags:
+      - Tags
+      description: Updates a tag owned by the authenticated user. Send changes inside
+        a `tag` object.
+      x-cbrain-action: TagsController#update
+    delete:
+      operationId: deleteTag
+      summary: Delete a tag
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: The tag was deleted. The response body is empty.
+        '401':
+          description: No active session
+        '404':
+          description: No tag with this ID was found among the current user's tags
+      tags:
+      - Tags
+      description: Deletes a tag owned by the authenticated user.
+      x-cbrain-action: TagsController#destroy
+  "/tasks":
+    get:
+      summary: Get the list of Tasks.
+      tags:
+      - Tasks
+      parameters:
+      - name: page
+        in: query
+        description: Page number when paginating. See also the per_page parameter
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Size of each page when paginating. See also the page parameter
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: List of all accessible Tasks.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/CbrainTask"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/CbrainTask"
+        '401':
+          description: No Session created yet.
+      operationId: get_tasks
+      description: Lists tasks accessible to the authenticated user.
+      x-cbrain-action: TasksController#index
+    post:
+      summary: Create a new Task.
+      tags:
+      - Tasks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/CbrainTaskModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/CbrainTaskModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/CbrainTaskModReq"
+        description: The task to create.
+      responses:
+        '200':
+          description: Task created successfully.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/CbrainTask"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/CbrainTask"
+        '401':
+          description: No Session created yet.
+      operationId: post_tasks
+      description: Creates a task.
+      x-cbrain-action: TasksController#create
+  "/tasks/{id}":
+    get:
+      summary: Get information on a Task.
+      tags:
+      - Tasks
+      parameters:
+      - name: id
+        in: path
+        description: The ID number of the Task to delete.
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Information about a Task.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CbrainTask"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/CbrainTask"
+        '401':
+          description: No Session created yet.
+      operationId: get_tasks_id
+      description: Returns a task's status, restartability, and results location.
+      x-cbrain-action: TasksController#show
+  "/tasks/operation":
+    post:
+      summary: Control and apply operation to a set of tasks
+      tags:
+      - Tasks
+      parameters:
+      - name: operation
+        in: query
+        description: The operation to perform on the selected tasks
+        required: true
+        schema:
+          type: string
+          enum:
+          - delete
+          - terminate
+          - archive
+          - unarchive
+          - zap_wd
+          - recover
+          - restart_setup
+          - restart_cluster
+          - restart_postprocess
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/BatchTaskModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/BatchTaskModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/BatchTaskModReq"
+        description: The IDs or batch IDs of the tasks
+      responses:
+        '200':
+          description: A short JSON structure with counts
+          content:
+            application/json:
+              schema:
+                type: object
+            application/xml:
+              schema:
+                type: object
+        '401':
+          description: No session reated yet
+          content:
+            application/json:
+              schema:
+                type: object
+            application/xml:
+              schema:
+                type: object
+      operationId: post_tasks_operation
+      description: Applies an operation to tasks selected by task or batch ID. Supported
+        operations include deleting and archiving tasks.
+      x-cbrain-action: TasksController#operation
+  "/tool_configs":
+    get:
+      summary: Get a list of tool versions installed.
+      tags:
+      - ToolConfigs
+      parameters:
+      - name: page
+        in: query
+        description: Page number when paginating. See also the per_page parameter
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Size of each page when paginating. See also the page parameter
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: |
+            An array of ToolConfig objects describing for each tool
+            and execution server the available version numbers and the
+            information about their local configuration.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ToolConfig"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/ToolConfig"
+        '401':
+          description: No session created yet.
+      operationId: get_tool_configs
+      description: Lists installed tool configurations.
+      x-cbrain-action: ToolConfigsController#index
+  "/tool_configs/{id}":
+    get:
+      summary: Get information about a particular tool configuration
+      tags:
+      - ToolConfigs
+      parameters:
+      - name: id
+        in: path
+        description: the ID of the configuration
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: 'A single ToolConfig object describing the configuration.
+
+            '
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/ToolConfig"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/ToolConfig"
+        '401':
+          description: No active session
+      operationId: get_tool_configs_id
+      description: Returns the configuration for a tool on a specific execution server.
+      x-cbrain-action: ToolConfigsController#show
+  "/tools":
+    get:
+      summary: Get the list of Tools.
+      tags:
+      - Tools
+      parameters:
+      - name: page
+        in: query
+        description: Page number when paginating. See also the per_page parameter
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Size of each page when paginating. See also the page parameter
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: List of Tools.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Tool"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Tool"
+        '401':
+          description: No Session created yet.
+      operationId: get_tools
+      description: Lists CBRAIN tools, which run scientific programs on input Userfiles.
+      x-cbrain-action: ToolsController#index
+  "/userfiles":
+    get:
+      summary: List of the Userfiles accessible to the current user.
+      tags:
+      - Userfiles
+      parameters:
+      - name: page
+        in: query
+        description: Page number when paginating. See also the per_page parameter
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Size of each page when paginating. See also the page parameter
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: List of accessible Userfiles.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Userfile"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Userfile"
+        '401':
+          description: No Session created yet.
+      operationId: get_userfiles
+      description: Lists Userfiles accessible to the authenticated user.
+      x-cbrain-action: UserfilesController#index
+    post:
+      summary: Creates a new Userfile and upload its content.
+      tags:
+      - Userfiles
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                upload_file:
+                  type: string
+                  format: binary
+                  description: File content to upload to CBRAIN
+                data_provider_id:
+                  type: integer
+                  description: The ID of the Data Provider to upload the file to.
+                userfile[group_id]:
+                  type: integer
+                  description: ID of the group that will have access to the Userfile
+                file_type:
+                  type: string
+                  default: SingleFile
+                  description: The type of the file
+                _do_extract:
+                  type: string
+                  description: set to the string 'on' to indicate that the uploaded
+                    content is a tar.gz or .zip archive that need to be extracted.
+                    See also the parameter _up_ex_mode
+                _up_ex_mode:
+                  type: string
+                  description: if '_do_extract' is set to 'on', set this to 'collection'
+                    to create a single collection, or 'multiple' to create one file
+                    per entry in the uploaded content
+              required:
+              - upload_file
+              - data_provider_id
+              - userfile[group_id]
+              - file_type
+      responses:
+        '201':
+          description: Userfile successfully created.
+          content:
+            application/json:
+              schema:
+                type: object
+            application/xml:
+              schema:
+                type: object
+        '401':
+          description: No Session created yet.
+      operationId: post_userfiles
+      description: Registers an uploaded file as a Userfile owned by the authenticated
+        user.
+      x-cbrain-action: UserfilesController#create
+  "/userfiles/{id}":
+    get:
+      summary: Get information on a Userfile.
+      tags:
+      - Userfiles
+      parameters:
+      - name: id
+        in: path
+        description: The ID number of the Userfile to get information on.
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Returns the information about the Userfile.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Userfile"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/Userfile"
+        '401':
+          description: No active session
+      operationId: get_userfiles_id
+      description: Returns a Userfile's owner, project, description, storage location,
+        and sync status.
+      x-cbrain-action: UserfilesController#show
+    put:
+      summary: Update information on a Userfile.
+      tags:
+      - Userfiles
+      parameters:
+      - name: id
+        in: path
+        description: The ID number of the Userfile to update.
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/UserfileModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/UserfileModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/UserfileModReq"
+      responses:
+        '200':
+          description: Userfile updated successfully.
+        '401':
+          description: No session created yet.
+      operationId: put_userfiles_id
+      description: Updates a Userfile's metadata.
+      x-cbrain-action: UserfilesController#update
+  "/userfiles/{id}/content":
+    get:
+      summary: Get the content of a Userfile
+      tags:
+      - Userfiles
+      parameters:
+      - name: id
+        in: path
+        description: The ID number of the Userfile to download
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: The contents of the file
+          content:
+            application/*:
+              schema:
+                type: string
+                format: binary
+            text/*:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: Forbidden
+        '401':
+          description: No active session
+      operationId: get_userfiles_id_content
+      description: Downloads the contents of a Userfile.
+      x-cbrain-action: UserfilesController#content
+  "/userfiles/download":
+    post:
+      summary: Download several files
+      tags:
+      - Userfiles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+        description: The IDs of the files to be downloaded. If more than one file
+          is specified, they will be zipped into a gzip archive.
+      responses:
+        '200':
+          description: Indicates that the files are being compressed and downloaded.
+          content:
+            application/*:
+              schema:
+                type: string
+                format: binary
+            text/*:
+              schema:
+                type: string
+                format: binary
+        '403':
+          description: Forbidden
+        '401':
+          description: No active session
+      operationId: post_userfiles_download
+      description: Downloads one Userfile directly or bundles several into a tar.gz
+        archive.
+      x-cbrain-action: UserfilesController#download
+  "/userfiles/delete_files":
+    delete:
+      summary: Delete several files that have been registered as Userfiles
+      tags:
+      - Userfiles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+        description: The IDs of the files to destroy.
+      responses:
+        '200':
+          description: Indicates that the files are being deleted.
+        '401':
+          description: No active session
+      operationId: delete_userfiles_delete_files
+      description: Queues deletion of the selected Userfiles.
+      x-cbrain-action: UserfilesController#delete_files
+  "/userfiles/change_provider":
+    post:
+      summary: Moves the Userfiles from their current Data Provider to a new one.
+      tags:
+      - Userfiles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+        description: The IDs of the files to move.
+      responses:
+        '200':
+          description: Indicates that the files are being moved or copied in the background.
+        '401':
+          description: No active session
+      operationId: post_userfiles_change_provider
+      description: Queues a copy or move of the selected Userfiles to another data
+        provider.
+      x-cbrain-action: UserfilesController#change_provider
+  "/userfiles/compress":
+    post:
+      summary: Compresses many Userfiles each into their own GZIP archive.
+      tags:
+      - Userfiles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+        description: The IDs of the files to compress.
+      responses:
+        '200':
+          description: Indicates that the compression is starting in the background.
+        '401':
+          description: No active session
+      operationId: post_userfiles_compress
+      description: Compresses each selected Userfile into its own gzip archive.
+      x-cbrain-action: UserfilesController#compress
+  "/userfiles/uncompress":
+    post:
+      summary: Uncompresses many Userfiles.
+      tags:
+      - Userfiles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+        description: The IDs of the files to uncompress.
+      responses:
+        '200':
+          description: Indicates that files are being uncompressed in the background.
+        '401':
+          description: No active session
+      operationId: post_userfiles_uncompress
+      description: Extracts the selected Userfile archives.
+      x-cbrain-action: UserfilesController#uncompress
+  "/userfiles/sync_multiple":
+    post:
+      summary: Syncs Userfiles to the local Data Providers cache.
+      tags:
+      - Userfiles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/MultiUserfilesModReq"
+        description: The IDs of the files to synchronize.
+      responses:
+        '200':
+          description: Indicates that synchronization is starting in the background
+        '401':
+          description: No active session
+      operationId: post_userfiles_sync_multiple
+      description: Synchronizes selected Userfiles with the local cache. Run this
+        explicitly when a file changes outside CBRAIN.
+      x-cbrain-action: UserfilesController#sync_multiple
+  "/users":
+    get:
+      summary: List users visible to a site manager or administrator
+      tags:
+      - Users
+      parameters:
+      - name: page
+        in: query
+        description: Page number when paginating. See also the per_page parameter
+        required: false
+        schema:
+          type: integer
+      - name: per_page
+        in: query
+        description: Size of each page when paginating. See also the page parameter
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: A list of all the users in CBRAIN.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/User"
+            application/xml:
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/User"
+        '401':
+          description: An active session with a manager role is required
+      operationId: get_users
+      description: Lists users visible to the caller, including their permissions
+        and group or site memberships.
+      x-cbrain-action: UsersController#index
+    post:
+      summary: Create a new user in CBRAIN. Only available to admins.
+      tags:
+      - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/UserModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/UserModReq"
+        description: An object representing a request for a new User
+      responses:
+        '200':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/User"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/User"
+        '422':
+          description: Attributes are invalid, or user already exists
+          content:
+            application/json:
+              schema:
+                type: object
+            application/xml:
+              schema:
+                type: object
+        '401':
+          description: No active session
+      operationId: post_users
+      description: Creates a CBRAIN user. Site managers can create users for their
+        own site.
+      x-cbrain-action: UsersController#create
+  "/users/{id}":
+    get:
+      summary: Returns information about a user
+      tags:
+      - Users
+      parameters:
+      - name: id
+        in: path
+        description: ID of the user
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: An object with the CBRAIN user information
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/UserWithPublicKey"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/User"
+        '404':
+          description: User not found with the specified ID
+        '401':
+          description: No active session
+      operationId: get_users_id
+      description: Returns the user with the given ID. Regular users can only view
+        their own record.
+      x-cbrain-action: UsersController#show
+    patch:
+      summary: Update information about a user
+      tags:
+      - Users
+      parameters:
+      - name: id
+        in: path
+        description: ID of user to update
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              "$ref": "#/components/schemas/UserModReq"
+          application/x-www-form-urlencoded:
+            schema:
+              "$ref": "#/components/schemas/UserModReq"
+          multipart/form-data:
+            schema:
+              "$ref": "#/components/schemas/UserModReq"
+        description: An object representing a request for a new User
+      responses:
+        '200':
+          description: An object with the CBRAIN user information
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/User"
+            application/xml:
+              schema:
+                "$ref": "#/components/schemas/User"
+        '400':
+          description: User does not exist
+          content:
+            application/json:
+              schema:
+                type: object
+            application/xml:
+              schema:
+                type: object
+        '422':
+          description: Attributes are invalid
+          content:
+            application/json:
+              schema:
+                type: object
+            application/xml:
+              schema:
+                type: object
+        '401':
+          description: No active session
+      operationId: patch_users_id
+      description: Updates a CBRAIN user's account information.
+      x-cbrain-action: UsersController#update
+    delete:
+      summary: Deletes a CBRAIN user
+      tags:
+      - Users
+      parameters:
+      - name: id
+        in: path
+        description: ID of user to update
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: User successfully deleted
+        '401':
+          description: Not authorized to delete this user.
+        '404':
+          description: User not found with the specified ID
+        '409':
+          description: User cannot be deleted, as it has resources allocated to them.
+      operationId: delete_users_id
+      description: Deletes a CBRAIN user.
+      x-cbrain-action: UsersController#destroy
+components:
+  schemas:
+    SessionInfo:
+      type: object
+      properties:
+        user_id:
+          type: integer
+          format: int64
+        cbrain_api_token:
+          type: string
+    DataProvider:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique ID for the Data Provider.
+        name:
+          type: string
+          description: Name of the Data Provider.
+        type:
+          type: string
+          description: Type of Data Provider, which usually indicates whether it is
+            a local Data Provider, has a flat internal directory structure, or is
+            meant for file uploading to CBRAIN.
+        user_id:
+          type: integer
+          format: int64
+          description: Creator and owner of the Data Provider.
+        group_id:
+          type: integer
+          format: int64
+          description: ID of the group that has access to this Data Provider.
+        online:
+          type: string
+          format: boolean
+          description: Boolean variable that indicates whether the system hosting
+            the Data Provider is accessible.
+        read_only:
+          type: string
+          format: boolean
+          description: Boolean variable that indicates whether the Data Provider can
+            be written to.
+        description:
+          type: string
+          description: Description of the Data Provider.
+        is_browsable:
+          type: string
+          format: boolean
+        is_fast_syncing:
+          type: string
+          format: boolean
+        allow_file_owner_change:
+          type: string
+          format: boolean
+        content_storage_shared_between_users:
+          type: string
+          format: boolean
+    Userfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: ID number of the file.
+        name:
+          type: string
+          description: Name of the file that the Userfile represents
+        browse_path:
+          type: string
+          description: The intermediate path of the file, but only on DataProviders
+            that are of type MultiLevel. Otherwise the value is null
+        size:
+          type: integer
+          format: int64
+          description: Number of bytes used to store the file.
+        user_id:
+          type: integer
+          format: int64
+          description: ID of the owner of the file.
+        parent_id:
+          type: integer
+          format: int64
+          description: ID of the parent Userfile, if any exists, or null otherwise.
+        type:
+          type: string
+          description: Type of the file. This is important in determining what tools
+            can be run on the file. The most generic file types, are the Single File,
+            which represents one file, and the File Collection, which represents a
+            directory full of files.
+        group_id:
+          type: integer
+          format: int64
+          description: ID of the group that owns the file, which determines its visibility
+            status.
+        data_provider_id:
+          type: integer
+          format: int64
+          description: ID of the Data Provider that is hosting the persistent copy
+            of the file. It may exist in caches across the systems that make up CBRAIN,
+            as copies of the file are made in order to run scientific programs on
+            them on remote systems.
+        group_writable:
+          type: string
+          format: boolean
+          description: Boolean variable that specifies whether members of the owner
+            group have access to modify or overwrite the file.
+        num_files:
+          type: integer
+          format: int64
+          description: Number of files that the Userfiles represents. For Single Files,
+            this is always 1.
+        hidden:
+          type: string
+          format: boolean
+          description: Boolean variable that specifies whether this file is hidden
+            or not in the user interface.
+        immutable:
+          type: string
+          format: boolean
+          description: Boolean variable that specifies whether any user can modify
+            the contents of the file.
+        archived:
+          type: string
+          format: boolean
+          description: Boolean variable that specifies whether the file is available,
+            uncompressed, or has been archived.
+        description:
+          type: string
+          description: Description of the file.
+    CbrainTask:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique identifier for the Task.
+        type:
+          type: string
+          description: The task type
+        user_id:
+          type: integer
+          format: int64
+          description: ID of the User who created the Task.
+        group_id:
+          type: integer
+          format: int64
+          description: ID of the group that this task is being run in.
+        bourreau_id:
+          type: integer
+          format: int64
+          description: ID of the Bourreau the Task was launched on.
+        tool_config_id:
+          type: integer
+          format: int64
+          description: ID number that specifies which Tool Config to use. The Tool
+            Config specifies environment variables and other system-specific scripts
+            necessary for the Task to be run in the target environment.
+        batch_id:
+          type: integer
+          format: int64
+          description: ID of the batch this task was launched as part of. Batches
+            of tasks consist of the same task, with the same parameters, being run
+            on many different input files.
+        params:
+          type: object
+          description: Parameters used as inputs to the scientific calculation associated
+            with the task.
+        status:
+          type: string
+          description: Current status of the task.
+        created_at:
+          type: string
+          format: dateTime
+          description: Date created.
+        updated_at:
+          type: string
+          format: dateTime
+          description: Last updated.
+        run_number:
+          type: integer
+          format: int64
+          description: The number of times that this task was run.
+        results_data_provider_id:
+          type: integer
+          format: int64
+          description: ID of the Data Provider that contains the Userfile that represents
+            the results of the task.
+        cluster_workdir_size:
+          type: integer
+          format: int64
+          description: size of workdirectory
+        workdir_archived:
+          type: string
+          format: boolean
+          description: Boolean variable that indicates whether the working directory
+            of the task is available on the processing server or has been archived
+            and is no longer accessible.
+        workdir_archive_userfile_id:
+          type: integer
+          format: int64
+          description: ID of the userfile created as part of the archival process,
+            if the working directory of the task has been archived.
+        description:
+          type: string
+          description: Description of the Task.
+    RegistrationInfo:
+      type: object
+      properties:
+        notice:
+          type: string
+        error:
+          type: string
+        newly_registered_userfiles:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Userfile"
+        previously_registered_userfiles:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Userfile"
+        userfiles_in_transit:
+          type: array
+          items:
+            "$ref": "#/components/schemas/Userfile"
+        num_unregistered:
+          type: integer
+          format: int64
+        num_erased:
+          type: integer
+          format: int64
+    FileInfo:
+      type: object
+      properties:
+        userfile_id:
+          type: integer
+          format: int64
+          description: id of the userfile
+        name:
+          type: string
+          description: the base filename
+        group:
+          type: string
+          description: string representation of gid, the name of the group
+        gid:
+          type: integer
+          format: int64
+          description: numeric group id of the file
+        owner:
+          type: string
+          description: string representation of uid, the name of the owner
+        uid:
+          type: integer
+          format: int64
+          description: numeric uid of owner
+        permissions:
+          type: integer
+          format: int64
+          description: an int interpreted in octal, e.g. 0640
+        size:
+          type: integer
+          format: int64
+          description: size of file in bytes
+        state_ok:
+          type: boolean
+          description: flag that tell whether or not it is OK to register/unregister
+        message:
+          type: string
+          description: a message to give more information about the state_ok flag
+        symbolic_type:
+          type: string
+          description: one of :regular, :symlink, :directory
+        atime:
+          type: integer
+          description: access time (an int, since Epoch)
+        mtime:
+          type: integer
+          description: modification time (an int, since Epoch)
+    UserWithPublicKey:
+      allOf:
+      - "$ref": "#/components/schemas/User"
+      - type: object
+        properties:
+          public_key:
+            type: string
+            nullable: true
+            description: The user's SSH public key.
+    UserModReq:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            login:
+              type: string
+            password:
+              type: string
+              format: password
+            password_confirmation:
+              type: string
+              format: password
+            full_name:
+              type: string
+            email:
+              type: string
+            city:
+              type: string
+            country:
+              type: string
+            time_zone:
+              type: string
+            type:
+              type: string
+              default: NormalUser
+            site_id:
+              type: integer
+              format: int64
+            account_locked:
+              type: boolean
+            group_ids:
+              type: array
+              items:
+                type: integer
+                format: int64
+            access_profile_ids:
+              type: array
+              items:
+                type: integer
+                format: int64
+        no_password_reset_needed:
+          type: integer
+          default: 0
+          description: Set to 1 to skip the first-login password reset.
+        force_password_reset:
+          type: boolean
+          description: Require a password change on next login.
+    TagModReq:
+      type: object
+      properties:
+        tag:
+          type: object
+          properties:
+            name:
+              type: string
+            user_id:
+              type: integer
+              format: int64
+            group_id:
+              type: integer
+              format: int64
+    GroupModReq:
+      type: object
+      properties:
+        group:
+          type: object
+          properties:
+            name:
+              type: string
+            description:
+              type: string
+            not_assignable:
+              type: boolean
+            site_id:
+              type: integer
+              format: int64
+            creator_id:
+              type: integer
+              format: int64
+            invisible:
+              type: boolean
+            track_usage:
+              type: boolean
+            public:
+              type: boolean
+            user_ids:
+              type: array
+              items:
+                type: integer
+                format: int64
+    UserfileModReq:
+      type: object
+      properties:
+        userfile:
+          "$ref": "#/components/schemas/Userfile"
+    CbrainTaskModReq:
+      type: object
+      properties:
+        cbrain_task:
+          "$ref": "#/components/schemas/CbrainTask"
+    MultiUserfilesModReq:
+      type: object
+      properties:
+        file_ids:
+          type: array
+          items:
+            type: string
+        data_provider_id_for_mv_cp:
+          type: integer
+        specified_filename:
+          type: string
+          description: The name of the archive file that the Userfiles will be compressed
+            into when downloading.
+        operation:
+          type: string
+          description: Used when affecting the synchronization status of files. Either
+            "sync_local" or "all_newer". "sync_local" will ensure that the version
+            of the file in the CBRAIN portal cache is the most recent version that
+            exists on the Data Provider. "all_newer" will ensure that ALL caches known
+            to CBRAIN are updated with the most recent version of the files in the
+            host Data Provider.
+    MultiRegistrationModReq:
+      type: object
+      properties:
+        basenames:
+          type: array
+          items:
+            type: string
+        filetypes:
+          description: An array containing the filetypes associated with the files
+            to register; each element must be a string containing the cbrain file
+            type, a single dash, and then a repeat of the basename found in the basenames
+            parameters. For example, "TextFile-abc.txt"
+          type: array
+          items:
+            type: string
+        as_user_id:
+          type: integer
+          description: The ID of the user to register files as.
+        other_group_id:
+          type: integer
+          format: int64
+          description: The ID of the project controlling access to the registered
+            files.
+        delete:
+          type: boolean
+          description: Specifies to delete the file contents. This is only used during
+            an "unregister" action.
+          default: false
+    BatchTaskModReq:
+      type: object
+      properties:
+        tasklist:
+          type: array
+          items:
+            type: integer
+        batch_ids:
+          type: array
+          items:
+            type: integer
+    Bourreau:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique numerical ID for the bourreau.
+        name:
+          type: string
+          nullable: true
+          description: Name given by the creator to the bourreau.
+        user_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: ID of the creator of the bourreau.
+        group_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: ID of the group allowed to use the bourreau.
+        online:
+          type: boolean
+          description: online
+        read_only:
+          type: boolean
+          description: Specifies whether the bourreau is read-only or can be modified.
+        description:
+          type: string
+          nullable: true
+          description: Description of the bourreau.
+    Group:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: ID number of the group.
+        name:
+          type: string
+          nullable: true
+          description: Name of the group.
+        description:
+          type: string
+          nullable: true
+          description: Description of the group.
+        type:
+          type: string
+          nullable: true
+          description: Type of group.
+        site_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: ID of the site associated with the group.
+        invisible:
+          type: boolean
+          nullable: true
+          description: Specifies whether or not the group is visible to Normal Users.
+            Invisible groups exist to specify levels of access to Userfiles, DataProviders
+            and Bourreaux.
+    Tag:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique identifier for the tag
+        name:
+          type: string
+          nullable: true
+          description: Name of the tag. This holds all the information about what
+            the tag is supposed to indicate about your files.
+        user_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: The ID of the user that the tag belongs to.
+        group_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: The ID of the group that the tag belongs to.
+    Tool:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique identifier for the Tool.
+        name:
+          type: string
+          nullable: true
+          description: Name of the Tool.
+        user_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Creator of the Tool.
+        group_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: Group that has access to the Tool.
+        category:
+          type: string
+          nullable: true
+          description: Category of the Tool
+        description:
+          type: string
+          nullable: true
+          description: Description of the Tool.
+        url:
+          type: string
+          nullable: true
+          description: URL of the website that describes the Tool and possibly has
+            code for the Tool.
+    ToolConfig:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique numerical ID for the ToolConfig.
+        version_name:
+          type: string
+          nullable: true
+          description: the version name of the configuration
+        description:
+          type: string
+          nullable: true
+          description: a description of the configuration
+        tool_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: the ID of the tool associated with this configuration
+        bourreau_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: The ID of the execution server where this tool configuration
+            is available.
+        group_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: the ID of the project controlling access to this ToolConfig
+        ncpus:
+          type: integer
+          format: int32
+          nullable: true
+          description: A hint at how many CPUs the CBRAIN task will allocate to run
+            this tool configuration
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Unique numerical ID for the user.
+        login:
+          type: string
+          nullable: true
+          description: UNIX-style username.
+        full_name:
+          type: string
+          nullable: true
+          description: Full name of the user.
+        email:
+          type: string
+          nullable: true
+          description: email address of the user.
+        type:
+          type: string
+          nullable: true
+          description: Classification of user permission level
+        site_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: ID of the site affiliation for the user.
+        time_zone:
+          type: string
+          nullable: true
+          description: time-zone (should make it this an enum)
+        city:
+          type: string
+          nullable: true
+          description: city where the user is located
+        last_connected_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: time of last connection by the user. (can be empty)
+        account_locked:
+          type: boolean
+          description: Whether or not the account is locked.
+  securitySchemes:
+    BrainPortalSession:
+      type: apiKey
+      name: cbrain_api_token
+      in: query
+security:
+- BrainPortalSession: []

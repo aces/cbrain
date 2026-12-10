@@ -62,6 +62,16 @@ class Tool < ApplicationRecord
 
   api_attr_visible        :name, :user_id, :group_id, :category, :description, :url
 
+  API_FIELD_DESCRIPTIONS = {
+    "id" => "Unique identifier for the Tool.",
+    "name" => "Name of the Tool.",
+    "user_id" => "Creator of the Tool.",
+    "group_id" => "Group that has access to the Tool.",
+    "category" => "Category of the Tool",
+    "description" => "Description of the Tool.",
+    "url" => "URL of the website that describes the Tool and possibly has code for the Tool."
+  }.freeze
+
   # Returns the single ToolConfig object that describes the configuration
   # for this tool for all Bourreaux, or nil if it doesn't exist.
   def global_tool_config

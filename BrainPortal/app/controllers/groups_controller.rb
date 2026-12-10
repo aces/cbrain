@@ -33,9 +33,11 @@ class GroupsController < ApplicationController
 
   before_action :license_check, :only => [:show, :create, :switch, :update, :unregister, :destroy]
 
+  # Lists project groups accessible to the authenticated user.
+  #
   # GET /groups
   # GET /groups.xml
-  def index  #:nodoc:
+  def index
     @scope = scope_from_session
     scope_default_order(@scope, 'groups.name')
 
@@ -79,10 +81,12 @@ class GroupsController < ApplicationController
     end
   end
 
+  # Returns the project group's members, site ID, and visibility to regular users.
+  #
   # GET /groups/1
   # GET /groups/1.xml
   # GET /groups/1.json
-  def show #:nodoc:
+  def show
     @group = current_user.viewable_groups
     @group = @group.without_everyone if ! current_user.has_role? :admin_user
     @group = @group.find(params[:id])
@@ -101,10 +105,12 @@ class GroupsController < ApplicationController
     @users = current_user.available_users.order(:login).reject { |u| u.class == CoreAdmin }
   end
 
+  # Creates a project group for organizing files and tasks.
+  #
   # POST /groups
   # POST /groups.xml
   # POST /groups.json
-  def create  #:nodoc:
+  def create
     @group = WorkGroup.new(group_params)
 
     # Normal users and Site Managers are always member of newly created group.
@@ -133,10 +139,12 @@ class GroupsController < ApplicationController
     end
   end
 
+  # Updates the project group's membership, site, or visibility to regular users.
+  #
   # PUT /groups/1
   # PUT /groups/1.xml
   # PUT /groups/1.json
-  def update #:nodoc:
+  def update
     @group = current_user.modifiable_groups.find(params[:id])
 
     unless @group.can_be_edited_by?(current_user)
@@ -229,10 +237,12 @@ class GroupsController < ApplicationController
     end
   end
 
+  # Deletes a project group that has no associated Userfiles.
+  #
   # DELETE /groups/1
   # DELETE /groups/1.xml
   # DELETE /groups/1.json
-  def destroy  #:nodoc:
+  def destroy
     @group = current_user.modifiable_groups.find(params[:id])
     if ! current_user.has_role?(:admin_user)
       cb_error t('groups.errors.not_creator') if current_user.id != @group.creator_id
