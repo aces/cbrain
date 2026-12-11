@@ -5,3 +5,36 @@
 !installed-plugins/**
 !cbrain-plugins-base/**
 !plugins-report.sh
+
+# Reapply development exclusions after the plugin inclusion rules above.
+# Operating system and editor artifacts
+.DS_Store
+._*
+.directory
+.Trash-*/
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+.idea/
+
+# Keep shareable VS Code tasks, launch configurations, and recommendations.
+**/.vscode/*
+!**/.vscode/tasks.json
+!**/.vscode/launch.json
+!**/.vscode/extensions.json
+
+# Generated Ruby development files
+.bundle/
+.ruby-lsp/
+.yardoc/
+.byebug_history
+.pry_history
+.rdbg_history
+coverage/
+
+# Local environment values; keep the example template shareable.
+.env
+.env.*
+!.env.example
