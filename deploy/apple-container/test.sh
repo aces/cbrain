@@ -28,16 +28,33 @@ state=$(mktemp -d)
 name="cbrain-test-$(openssl rand -hex 6)"
 db="$name-db"
 runner="$name-app"
+runtime="$root/deploy/apple-container/runtime.sh"
 cleanup() {
+  local result=$? failed=0 service
+  trap '' INT TERM
   for service in "$runner" "$db"; do
     container delete --force "$service" >/dev/null 2>&1 || true
   done
   container network delete "$name" >/dev/null 2>&1 || true
-  rm -rf "$state"
+  if container list --all --quiet | grep -Fx -e "$runner" -e "$db" >/dev/null ||
+     container network list --quiet | grep -Fx "$name" >/dev/null; then
+    echo "Disposable test resources remain for $name." >&2
+    failed=1
+  fi
+  rm -rf "$state" || failed=1
+  /bin/bash "$runtime" test-end "$$" || failed=1
+  if [ "$result" = 0 ]; then result=$failed; fi
+  exit "$result"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+
+/bin/bash "$runtime" test-start "$$"
+if ! container image inspect "$image" >/dev/null 2>&1; then
+  /bin/bash "$runtime" test-build
+  "$root/deploy/apple-container/apple-container.sh" build
+fi
 
 umask 077
 {

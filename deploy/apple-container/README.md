@@ -49,6 +49,23 @@ uses the forwarded portal identity to read and write `LocalStorage` on
 the portal container. The launcher installs the SSH host keys it reads
 from each container.
 
+## Stop local services
+
+Let active jobs finish first. Choose the scope you need.
+
+| Launcher command | What stops |
+| --- | --- |
+| `stop` | The selected profile (UNIX by default, or Slurm with `CBRAIN_LOCAL_PROFILE=slurm`). |
+| `stop-all` | Both CBRAIN profiles, including the Slurm node. |
+| `shutdown` | Both profiles, BuildKit, and the Apple container runtime. |
+
+All three commands verify the result and can be repeated. They preserve
+containers, images, named volumes, and checkout state. The first two leave the
+shared runtime available. Use `deploy/apple-container/apple-container.sh shutdown`
+when finished with Apple container for the day. Finish any builds first.
+Shutdown refuses to interrupt isolated tests. If other containers are running
+after the profiles stop, it lists them and leaves the runtime up.
+
 ## Run portal specs
 
 Run the current checkout’s RSpec suite, or pass a spec path and RSpec options:
@@ -69,6 +86,11 @@ The command returns RSpec’s exit status and removes both containers and their
 network when it exits. Development databases and persistent volumes are separate
 from these test resources. The portal and Bourreau can keep running during tests.
 
+The launcher tracks concurrent test runs across checkouts. The last run shuts
+down a runtime started for testing, including after failures or interruption
+with Ctrl-C. If other containers have started, the runtime stays up. With an
+already running runtime, tests leave it running and stop a builder they started.
+A forced kill (SIGKILL) bypasses shell cleanup.
 
 ## Persistence and rebuilds
 
