@@ -216,7 +216,7 @@ class ApplicationController < ActionController::Base
 
     unsigned_agreements = current_user.unsigned_license_agreements
     unless unsigned_agreements.empty?
-      if File.exists?(Rails.root + "public/licenses/#{unsigned_agreements.first}.html")
+      if File.exist?(Rails.root + "public/licenses/#{unsigned_agreements.first}.html")
         respond_to do |format|
           format.html { redirect_to :controller => :portal, :action => :show_license, :license => unsigned_agreements.first }
           format.json { render :status => 403, :json => { "error" => "Some license agreements are not signed." } }

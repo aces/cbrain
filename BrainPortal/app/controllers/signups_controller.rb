@@ -49,7 +49,7 @@ class SignupsController < ApplicationController
 
   def create #:nodoc:
     @signup                    = Signup.new(signup_params)
-    @signup.session_id         = request.session_options[:id]
+    @signup.session_id         = request.session_options[:id].to_s
     @signup.remote_resource_id = RemoteResource.current_resource.id
     @signup.form_page          = 'CBRAIN' # Just a keyword that IDs the signup page
     @signup.generate_token
@@ -145,7 +145,7 @@ class SignupsController < ApplicationController
     # Params properly confirms the GET request? Show a simple page with button
     if is_valid && req_method == 'GET'
       @token = token # for the button
-      render 'confirm_button.html.erb'
+      render :confirm_button
       return
     end
 
@@ -337,7 +337,7 @@ class SignupsController < ApplicationController
 
   def can_edit?(signup) #:nodoc:
     return false if signup.blank?
-    return true  if signup[:session_id] == request.session_options[:id]
+    return true  if signup[:session_id] == request.session_options[:id].to_s
     return true  if current_user && current_user.has_role?(:admin_user)
     false
   end

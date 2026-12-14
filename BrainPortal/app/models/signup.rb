@@ -141,7 +141,7 @@ class Signup < ApplicationRecord
     end
 
     # Copy error messages
-    dummy_user.errors[:login].each { |m| self.errors[:login] = m }
+    dummy_user.errors[:login].each { |m| self.errors.add(:login,m) }
 
     self.errors[:login].blank?
   end
