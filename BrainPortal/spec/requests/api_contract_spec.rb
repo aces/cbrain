@@ -1,6 +1,13 @@
 require "rails_helper"
 require "securerandom"
 require "yaml"
+# Remove this prerequisite check once #1722 lands on dev.
+unless Rails.root.join("lib/cbrain_openapi.rb").file? || Rails.root.join("public/swagger/cbrain-8.0.0-openapi.yaml").file?
+  RSpec.describe File.basename(__FILE__) do
+    it("requires the v8 OpenAPI generator") { skip "Waiting for aces/cbrain#1722" }
+  end
+  return
+end
 require Rails.root.join("lib/cbrain_openapi").to_s
 
 RSpec.describe "Published CBRAIN API", type: :request do
