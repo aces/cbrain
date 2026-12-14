@@ -72,17 +72,5 @@ The guide uses the same document. Open `doc/brainportal/index.html` and select
 `http_api.md` under Pages to read it. Use `bundle exec rake cbrain:openapi` for JSON.
 
 The 7.0.0 Swagger YAML served as a reference when drafting the v8 metadata.
-The request specs compare the operation list against that historical contract.
 The developer tasks generate 46 operations, covering the 45 previously
 documented operations plus PATCH for tag updates.
-
-With the v8 test database configured, run the request specs:
-
-```sh
-bundle exec rspec spec/requests/api_contract_spec.rb spec/requests/tags_spec.rb
-```
-
-These specs check the authentication response for each published operation,
-with authenticated cases for sessions, collections, selected records, and
-all tag operations. The legacy [API fixtures](test_api/README.md) provide
-additional scenarios for file and task workflows.
