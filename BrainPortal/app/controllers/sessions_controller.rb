@@ -36,11 +36,17 @@ class SessionsController < ApplicationController
 
   before_action :user_already_logged_in,    :only => [ :new, :create ]
   before_action :login_required,            :only => [ :mandatory_oidc, :unlink_oidc ]
+  before_action :require_active_session, if: -> { self.class.api_session_required?(action_name) }
   skip_before_action :verify_authenticity_token, :only => [ :create ] # we invoke it ourselves in create()
 
   spurious_params_ban_ip :new    => [],
                          :create => [ :login, :password ],
                          :oidc   => [ :code, :state, :scope ] # we don't use scope though
+
+  # Shared by the session guard and the OpenAPI generator.
+  def self.api_session_required?(action)
+    %w[show destroy].include?(action)
+  end
 
   def new #:nodoc:
 
@@ -111,33 +117,18 @@ class SessionsController < ApplicationController
 
   # Returns the active session's API token and user ID.
   def show
-    if current_user
-      respond_to do |format|
-        format.html { head   :ok                                                         }
-        format.xml  { render :xml  =>  xml_session_info, :status => 200 }
-        format.json { render :json => json_session_info, :status => 200 }
-      end
-    else
-      head :unauthorized
+    respond_to do |format|
+      format.html { head   :ok }
+      format.xml  { render :xml  =>  xml_session_info, :status => 200 }
+      format.json { render :json => json_session_info, :status => 200 }
     end
   end
 
   # Ends the active session and invalidates its API token.
   def destroy
-    unless current_user
-      respond_to do |format|
-        format.html { redirect_to new_session_path }
-        format.xml  { head :unauthorized }
-        format.json { head :unauthorized }
-      end
-      return
-    end
-
-    if current_user
-      portal = BrainPortal.current_resource
-      current_user.addlog("Logged out") if current_user
-      portal.addlog("User #{current_user.login} logged out") if current_user
-    end
+    portal = BrainPortal.current_resource
+    current_user.addlog("Logged out")
+    portal.addlog("User #{current_user.login} logged out")
 
     if cbrain_session
       cbrain_session.deactivate
@@ -242,6 +233,17 @@ class SessionsController < ApplicationController
   ###############################################
 
   private
+
+  def require_active_session
+    return if current_user
+    return head :unauthorized if action_name == "show"
+
+    respond_to do |format|
+      format.html { redirect_to new_session_path }
+      format.xml  { head :unauthorized }
+      format.json { head :unauthorized }
+    end
+  end
 
   def user_already_logged_in #:nodoc:
     if current_user

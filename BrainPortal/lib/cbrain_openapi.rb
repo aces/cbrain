@@ -34,10 +34,14 @@ module CbrainOpenapi
       raise ArgumentError, "Duplicate OpenAPI route #{verb.upcase} #{path}" if methods.key?(verb)
 
       description = [action_description(controller, action), metadata["description"]].compact.join("\n\n")
-      methods[verb] = metadata.except("route").merge(
+      operation = metadata.except("route").merge(
         "description" => description,
         "x-cbrain-action" => implementation
       )
+      if controller.respond_to?(:api_session_required?) && !controller.api_session_required?(action)
+        operation["security"] = []
+      end
+      methods[verb] = operation
     end
 
     {

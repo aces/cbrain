@@ -26,7 +26,6 @@ module CbrainOpenapiMetadata
   Sessions = {
     ["create", "post"] => {"summary" => "Create a new session",
      "description" => SESSION_TOKEN_USAGE,
-     "security" => [],
      "tags" => ["Sessions"],
      "requestBody" =>
       {"required" => true,

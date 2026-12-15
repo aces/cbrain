@@ -504,7 +504,6 @@ paths:
 
         Treat the token like a password. Prefer the header in manual requests to
         keep the token out of URLs.
-      security: []
       tags:
       - Sessions
       requestBody:
@@ -538,6 +537,7 @@ paths:
           description: Password authentication failed.
       operationId: post_session
       x-cbrain-action: SessionsController#create
+      security: []
     get:
       summary: Get session information
       tags:
