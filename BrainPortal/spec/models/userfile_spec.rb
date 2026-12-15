@@ -196,12 +196,8 @@ describe Userfile do
 
   describe "#self.valid_sti_types" do
 
-    it "should call valid_file_classes.map" do
-      userfile
-      return_array  = ["class1","class2"]
-      expect(Userfile).to receive(:valid_file_classes).and_return(return_array)
-      expect(return_array).to receive(:map)
-      Userfile.valid_sti_types
+    it "returns the permitted file class names even when already cached" do
+      expect(Userfile.valid_sti_types).to match_array(Userfile.valid_file_classes.map(&:name))
     end
   end
 
