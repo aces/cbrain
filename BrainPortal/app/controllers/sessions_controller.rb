@@ -35,8 +35,8 @@ class SessionsController < ApplicationController
   api_available :only => [ :new, :show, :create, :destroy ]
 
   before_action :user_already_logged_in,    :only => [ :new, :create ]
-  before_action :login_required,            :only => [ :mandatory_oidc, :unlink_oidc ]
   before_action :require_active_session, if: -> { self.class.api_session_required?(action_name) }
+  before_action :login_required,            :only => [ :mandatory_oidc, :unlink_oidc ]
   skip_before_action :verify_authenticity_token, :only => [ :create ] # we invoke it ourselves in create()
 
   spurious_params_ban_ip :new    => [],
