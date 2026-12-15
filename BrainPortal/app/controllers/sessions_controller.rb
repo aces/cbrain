@@ -80,7 +80,9 @@ class SessionsController < ApplicationController
     end
   end
 
-  def create #:nodoc:
+  # Authenticates a user and returns a session token. Reuses the active session if
+  # the caller is already logged in.
+  def create
     if ! api_request? # JSON is used for API calls; XML not yet fully supported
       verify_authenticity_token  # from Rails; will raise exception if not present.
     end
