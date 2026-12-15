@@ -39,7 +39,7 @@ class UsersController < ApplicationController
                          :send_password    => [ :login, :email ],
                          :new_token_from_jwt => [ :jwt ]
 
-  skip_before_action :verify_authenticity_token, :only => [ :new_token_from_jwt ]
+  # The signed JWT exchange uses the standard JSON API policy from ApplicationController.
 
   def index #:nodoc:
     @scope = scope_from_session
