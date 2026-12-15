@@ -50,7 +50,7 @@ module CbrainOpenapi
           MODEL_RESPONSE_SCHEMAS.to_h { |name| [name, model_schema(name.constantize)] }
         )
       ),
-      "security" => [{ "BrainPortalSession" => [] }]
+      "security" => [{ "BrainPortalSession" => [] }, { "BrainPortalSessionHeader" => [] }]
     }
   end
 
@@ -99,10 +99,12 @@ module CbrainOpenapi
   private_class_method :action_description
 
   def self.guide(document)
-    token = document.dig("components", "securitySchemes", "BrainPortalSession")
+    schemes = document.dig("components", "securitySchemes")
+    query = schemes.fetch("BrainPortalSession").fetch("name")
+    header = schemes.fetch("BrainPortalSessionHeader").fetch("name")
     sections = [
       "# CBRAIN HTTP API",
-      "Send the `#{token.fetch('name')}` #{token.fetch('in')} parameter for authenticated operations."
+      "For authenticated operations, send the session token in the `#{header}` header or the `#{query}` query parameter. See `POST /session` for examples."
     ]
     document.fetch("paths").each do |path, methods|
       methods.each do |verb, operation|

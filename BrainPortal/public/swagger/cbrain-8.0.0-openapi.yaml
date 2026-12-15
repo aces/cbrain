@@ -2238,5 +2238,11 @@ components:
       type: apiKey
       name: cbrain_api_token
       in: query
+    BrainPortalSessionHeader:
+      type: apiKey
+      name: Authorization
+      in: header
+      description: 'Enter the full header value: Token token="<cbrain_api_token>".'
 security:
 - BrainPortalSession: []
+- BrainPortalSessionHeader: []

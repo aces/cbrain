@@ -296,7 +296,15 @@ module CbrainOpenapiMetadata
         {"tasklist" => {"type" => "array", "items" => {"type" => "integer"}},
          "batch_ids" => {"type" => "array", "items" => {"type" => "integer"}}}}},
    "securitySchemes" =>
-    {"BrainPortalSession" => {"type" => "apiKey", "name" => "cbrain_api_token", "in" => "query"}}}.freeze
+    {
+      "BrainPortalSession" => { "type" => "apiKey", "name" => "cbrain_api_token", "in" => "query" },
+      "BrainPortalSessionHeader" => {
+        "type" => "apiKey",
+        "name" => "Authorization",
+        "in" => "header",
+        "description" => 'Enter the full header value: Token token="<cbrain_api_token>".'
+      }
+    }}.freeze
 
   JSON_XML = %w[application/json application/xml].freeze
   JSON_FORM_MULTIPART = %w[application/json application/x-www-form-urlencoded multipart/form-data].freeze
