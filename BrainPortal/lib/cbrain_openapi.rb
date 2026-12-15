@@ -33,8 +33,9 @@ module CbrainOpenapi
       methods = paths[path] ||= {}
       raise ArgumentError, "Duplicate OpenAPI route #{verb.upcase} #{path}" if methods.key?(verb)
 
+      description = [action_description(controller, action), metadata["description"]].compact.join("\n\n")
       methods[verb] = metadata.except("route").merge(
-        "description" => action_description(controller, action),
+        "description" => description,
         "x-cbrain-action" => implementation
       )
     end

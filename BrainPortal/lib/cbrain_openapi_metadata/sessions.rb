@@ -1,6 +1,31 @@
 module CbrainOpenapiMetadata
+  SESSION_TOKEN_USAGE = <<~'MARKDOWN'.strip.freeze
+    ### Use the session token
+
+    Save the `cbrain_api_token` returned in the JSON response to `POST /session.json`
+    as `CBRAIN_API_TOKEN`. Send it with each authenticated request. For example,
+    list tags over HTTPS using Rails HTTP token authentication:
+
+    ```sh
+    curl -H "Authorization: Token token=\"$CBRAIN_API_TOKEN\"" \
+      'https://portal.example.org/tags.json'
+    ```
+
+    Clients configured for the OpenAPI query parameter can send the same token
+    as `cbrain_api_token`:
+
+    ```sh
+    curl --get --data-urlencode "cbrain_api_token=$CBRAIN_API_TOKEN" \
+      'https://portal.example.org/tags.json'
+    ```
+
+    Treat the token like a password. Prefer the header in manual requests to
+    keep the token out of URLs.
+  MARKDOWN
+
   Sessions = {
     ["create", "post"] => {"summary" => "Create a new session",
+     "description" => SESSION_TOKEN_USAGE,
      "security" => [],
      "tags" => ["Sessions"],
      "requestBody" =>
