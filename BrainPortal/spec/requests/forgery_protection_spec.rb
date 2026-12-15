@@ -40,6 +40,27 @@ RSpec.describe "Browser and API forgery protection", :type => :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
+  it "accepts browser AJAX login with the page token" do
+    get "/login"
+    token = Nokogiri::HTML(response.body).at_css('meta[name="csrf-token"]')["content"]
+    post "/session.json", :params => credentials, :xhr => true, :headers => { "X-CSRF-Token" => token }
+    expect(response).to have_http_status(:ok)
+    expect(JSON.parse(response.body)["user_id"]).to eq(user.id)
+  end
+
+  it "keeps the browser session active when logout lacks a CSRF token" do
+    browser_login
+    delete "/session"
+    get "/session"
+    expect(response).to have_http_status(:ok)
+  end
+
+  it "accepts an XML API login without a browser token" do
+    post "/session.xml", :params => credentials
+    expect(response).to have_http_status(:ok)
+    expect(response.media_type).to eq("application/xml")
+  end
+
   it "issues an API token for a JSON login" do
     post "/session.json", :params => credentials
     expect(response).to have_http_status(:ok)
