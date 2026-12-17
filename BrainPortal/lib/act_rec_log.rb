@@ -239,9 +239,11 @@ module ActRecLog
       # Prepare the log and message
       log = use_internal ? @tmp_internal_log : arl.log
       log = "" if log.blank?
-      lines = message.split(/\s*\n/)
-      lines.pop while lines.size > 0 && lines[-1] == ""
-      message = lines.join("\n") + "\n"
+      # Scan each whitespace run once. Keep indentation after its last newline.
+      message = message.gsub(/\s+/) do |space|
+        space.include?("\n") ? "\n" + space.rpartition("\n").last : space
+      end
+      message << "\n" unless message.end_with?("\n")
 
       # Append the log entry with all special fields
       log += Time.zone.now.strftime("[%Y-%m-%d %H:%M:%S %Z] ") + calling_class + calling_method + message
