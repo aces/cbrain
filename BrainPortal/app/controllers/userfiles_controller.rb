@@ -33,9 +33,8 @@ class UserfilesController < ApplicationController
 
   before_action :login_required
 
-  protect_from_forgery :except => :stream
-
-  skip_before_action :verify_authenticity_token, :only => [ :download ] # we check it ourselves in download()
+  # Only a verified API token substitutes for browser CSRF protection.
+  protect_from_forgery with: :exception, unless: :user_from_api_token
 
   around_action :permission_check, :only => [
       :download, :update_multiple, :delete_files,
@@ -1142,14 +1141,6 @@ class UserfilesController < ApplicationController
 
   # Dowload the selected files.
   def download #:nodoc:
-
-    # We do this verification explicitely because
-    # we disable it in a skip_before_action (see top of file).
-    # The reason is that otherwise Rails won't allow a POST
-    # for an API client, which never provide the CSRF token.
-    if ! api_request?
-      verify_authenticity_token  # from Rails; will raise exception if not present.
-    end
 
     filelist           = params[:file_ids] || []
     specified_filename = params[:specified_filename]

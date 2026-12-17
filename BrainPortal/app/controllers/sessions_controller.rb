@@ -36,7 +36,8 @@ class SessionsController < ApplicationController
 
   before_action :user_already_logged_in,    :only => [ :new, :create ]
   before_action :login_required,            :only => [ :mandatory_oidc, :unlink_oidc ]
-  skip_before_action :verify_authenticity_token, :only => [ :create ] # we invoke it ourselves in create()
+
+  protect_from_forgery with: :exception, unless: :session_api_request?
 
   spurious_params_ban_ip :new    => [],
                          :create => [ :login, :password ],
@@ -80,10 +81,9 @@ class SessionsController < ApplicationController
     end
   end
 
-  def create #:nodoc:
-    if ! api_request? # JSON is used for API calls; XML not yet fully supported
-      verify_authenticity_token  # from Rails; will raise exception if not present.
-    end
+  # Authenticates a user and returns a session token. Reuses the active session if
+  # the caller is already logged in.
+  def create
     user = User.authenticate(params[:login], params[:password]) # can be nil if it fails
     all_ok = create_from_user(user, 'CBRAIN')
 
@@ -247,6 +247,13 @@ class SessionsController < ApplicationController
         format.xml  { render :xml  =>  xml_session_info, :status => 200 }
       end
     end
+  end
+
+  # Keep the application format policy for other actions. Browser AJAX
+  # sign-ins still need a CSRF token even when requesting JSON.
+  def session_api_request?
+    return false unless request.format.json? || request.format.xml?
+    action_name != "create" || api_request?
   end
 
   # Does all sort of housekeeping and checks when +user+ logs in.
