@@ -96,8 +96,8 @@ module CbrainExtensions #:nodoc:
         new_class = self.type.to_s
         return self if old_class == new_class
 
-        if self.class.valid_sti_change?(new_class, options)
-          new_object = new_class.constantize.new
+        if (klass = self.class.allowed_sti_class(new_class, options))
+          new_object = klass.new
           instance_variables.each do |var|
             new_object.instance_variable_set(var, instance_variable_get(var))
           end
@@ -159,27 +159,28 @@ module CbrainExtensions #:nodoc:
         # of the same sti_root_class. However, if the +root_class+
         # option is defined, the given class will be used as the
         # root of a valid tree.
-        def valid_sti_change?(klass, options ={})
-          new_class = klass.to_s
+        def valid_sti_change?(klass, options = {})
+          !allowed_sti_class(klass, options).nil?
+        end
 
-          if respond_to?(:valid_sti_types)
-            valid_types = valid_sti_types
-          else
-            superklass = self.sti_root_class
-            root_class = superklass
+        # Resolve names only against loaded models in this STI hierarchy.
+        def allowed_sti_class(klass, options = {})
+          root = sti_root_class
+          classes = root.sti_descendants
+          candidate = classes.find { |model| model.name == klass.to_s }
+          return unless candidate
 
-            if options[:root_class] && Class.const_defined?(options[:root_class].to_s)
-              option_root_class = options[:root_class].to_s.constantize
-              root_class = option_root_class if option_root_class <= superklass
-            end
-            valid_types = root_class.descendants.map(&:to_s)
-
-            if options[:include_root_class]
-              valid_types << root_class.to_s
-            end
+          if options[:root_class]
+            root = classes.find { |model| model.name == options[:root_class].to_s }
+            return unless root && candidate <= root
           end
 
-          valid_types.include?(new_class)
+          if respond_to?(:valid_sti_types)
+            return unless valid_sti_types.include?(candidate.name)
+          elsif candidate == root && !options[:include_root_class]
+            return
+          end
+          candidate
         end
 
         # Perform operations in the block provided
@@ -216,34 +217,20 @@ module CbrainExtensions #:nodoc:
 
         private
 
-        # Can be used to intantiate or retrieve an object in the proper class
-        # and set its attributes to prepare for saving for saving.
+        # Keep the type out of mass assignment, including string-keyed parameters.
         def prepare_sti_object(id, params = {}, options = {})
-          superklass = self.sti_root_class
-          type_update = false
-
-          type = params.delete :type
-
-          if type && valid_sti_change?(type, options)
-            type_update = true
-          end
-
-          if type_update #Choose the class of the new object
-            klass = type.constantize
-          else
-            klass = superklass
-          end
-
+          type = params[:type] || params["type"]
+          klass = allowed_sti_class(type, options) if type
           if id
-            object = superklass.find(id)
-            if type_update # Make new model a copy of the old
-              object = object.class_update(klass)
+            object = sti_root_class.find(id)
+            if klass && object.class.valid_sti_change?(klass, options)
+              object.type = klass.name
+              object = object.class_update(options)
             end
           else
-            object = klass.new
+            object = (klass || sti_root_class).new
           end
-          object.attributes = params
-          object.type = type
+          object.attributes = params.except(:type, "type")
           object.unscope_type_condition!
 
           object
