@@ -131,8 +131,12 @@ RSpec.describe UserfilesController, :type => :controller do
           end
 
           it "should sort by type" do
+            create(:file_collection, :name => "zz_collection")
             get :index, params: {_scopes: {"userfiles#index" => {"c"=>{"view_all"=>true}, "o"=>[{"a"=>"type"}]}}}
-            expect(assigns[:userfiles].to_a).to eq(Userfile.order(:type).all.to_a)
+            files = assigns[:userfiles].to_a
+            expected_files = Userfile.all.to_a
+            expect(files).to match_array(expected_files)
+            expect(files.map(&:type)).to eq(expected_files.map(&:type).sort)
           end
 
           it "should sort by owner name" do

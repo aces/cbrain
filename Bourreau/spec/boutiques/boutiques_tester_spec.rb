@@ -161,6 +161,7 @@ describe "Bourreau Boutiques Tests" do
 
       # Test that creating cluster commands with string lists works
       it "can create cluster commands with lists" do
+        @switchDescriptor.(@unrestricted_descriptor)
         @task.invoke_params[:A] = "A_VAL"
         @task.invoke_params[:p] = ['e1', 'e2', 'e3']
         expect( NormedTaskCmd.(@task) ).to eq( './' + TestScriptName + ' -A A_VAL -p e1 e2 e3 -r r.txt' )
