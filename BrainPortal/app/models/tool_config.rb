@@ -68,6 +68,16 @@ class ToolConfig < ApplicationRecord
 
   api_attr_visible :version_name, :description, :tool_id, :bourreau_id, :group_id, :ncpus
 
+  API_FIELD_DESCRIPTIONS = {
+    "id" => "Unique numerical ID for the ToolConfig.",
+    "version_name" => "the version name of the configuration",
+    "description" => "a description of the configuration",
+    "tool_id" => "the ID of the tool associated with this configuration",
+    "bourreau_id" => "The ID of the execution server where this tool configuration is available.",
+    "group_id" => "the ID of the project controlling access to this ToolConfig",
+    "ncpus" => "A hint at how many CPUs the CBRAIN task will allocate to run this tool configuration"
+  }.freeze
+
   # given array of pairs variable/value builds export script, a prefix is added to variables options
   def vars_to_export_script(varprefix="")
     env = self.env_array || []

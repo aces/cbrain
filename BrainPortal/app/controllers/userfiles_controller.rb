@@ -45,10 +45,12 @@ class UserfilesController < ApplicationController
 
   MAX_DOWNLOAD_MEGABYTES = 400
 
+  # Lists Userfiles accessible to the authenticated user.
+  #
   # GET /userfiles
   # GET /userfiles.xml
   # GET /userfiles.json
-  def index #:nodoc:
+  def index
     @scope = scope_from_session
 
     # Manually handle the 'name_like' input, as it cant be pre-computed
@@ -296,6 +298,8 @@ class UserfilesController < ApplicationController
     end
   end
 
+  # Downloads the contents of a Userfile.
+  #
   # Transfer contents of a file.
   # If no relevant parameters are given, the controller
   # will simply attempt to send the entire file.
@@ -408,7 +412,9 @@ class UserfilesController < ApplicationController
     render :html => helpers.content_tag(:div, t('viewer_feedback.error', viewer: params[:viewer] || t('viewer_feedback.unset')), :class => 'warning')
   end
 
-  def show #:nodoc:
+  # Returns a Userfile's owner, project, description, storage location, and sync
+  # status.
+  def show
     @userfile = Userfile.find_accessible_by_user(params[:id], current_user, :access_requested => :read)
 
     # This allows the user to manually trigger the syncing to the Portal's cache
@@ -444,9 +450,12 @@ class UserfilesController < ApplicationController
     end
   end
 
+  # Synchronizes selected Userfiles with the local cache. Run this explicitly when
+  # a file changes outside CBRAIN.
+  #
   # Triggers the mass synchronization of several userfiles
   # or mass 'desynchronization' (ProvNewer) of several userfiles.
-  def sync_multiple #:nodoc:
+  def sync_multiple
 
     operation = params[:operation] || "sync_local"  # that, or "all_newer"
 
@@ -492,6 +501,8 @@ class UserfilesController < ApplicationController
   # POST /userfiles.xml
   # POST /userfiles.json
 
+  # Registers an uploaded file as a Userfile owned by the authenticated user.
+  #
   #The create action is used to save uploaded files to a DataProvider.
   #
   #Generally, the file is simply saved to the DataProvider as is.
@@ -505,7 +516,7 @@ class UserfilesController < ApplicationController
   #            a maximum of 50 files may be extracted in this way, and
   #            no files nested within directories will be extracted
   #            (the +collection+ option has no such limitations).
-  def create #:nodoc:
+  def create
 
     flash[:error]     ||= ""
     flash[:notice]    ||= ""
@@ -717,10 +728,12 @@ class UserfilesController < ApplicationController
     end
   end
 
+  # Updates a Userfile's metadata.
+  #
   # PUT /userfiles/1
   # PUT /userfiles/1.xml
   # PUT /userfiles/1.json
-  def update  #:nodoc:
+  def update
     @userfile = Userfile.find_accessible_by_user(params[:id], current_user, :access_requested => :write)
 
     flash[:notice] = ""
@@ -1072,8 +1085,10 @@ class UserfilesController < ApplicationController
 
   end
 
+  # Queues a copy or move of the selected Userfiles to another data provider.
+  #
   # Copy or move files to a new provider.
-  def change_provider #:nodoc:
+  def change_provider
 
     # Destination provider
     data_provider_id = params[:data_provider_id_for_mv_cp]
@@ -1118,8 +1133,10 @@ class UserfilesController < ApplicationController
     end
   end
 
+  # Queues deletion of the selected Userfiles.
+  #
   # Delete the selected files.
-  def delete_files #:nodoc:
+  def delete_files
     filelist    = params[:file_ids] || []
 
     # Select all accessible files with write access by the user.
@@ -1140,8 +1157,10 @@ class UserfilesController < ApplicationController
   end
 
 
+  # Downloads one Userfile directly or bundles several into a tar.gz archive.
+  #
   # Dowload the selected files.
-  def download #:nodoc:
+  def download
 
     # We do this verification explicitely because
     # we disable it in a skip_before_action (see top of file).
@@ -1319,9 +1338,11 @@ class UserfilesController < ApplicationController
     redirect_to :action  => :index
   end
 
+  # Compresses each selected Userfile into its own gzip archive.
+  #
   # Compress/archive a set of userfiles. Wrapper action for
   # +manage_compression+ with operation :compress.
-  def compress #:nodoc:
+  def compress
     bac = manage_compression(params[:file_ids] || [], :compress)
     respond_to do |format|
       format.html { redirect_to(:action => :index) }
@@ -1334,9 +1355,11 @@ class UserfilesController < ApplicationController
     end
   end
 
+  # Extracts the selected Userfile archives.
+  #
   # Uncompress/unarchive a set of userfiles. Wrapper action for
   # +manage_compression+ with operation :uncompress.
-  def uncompress #:nodoc:
+  def uncompress
     bac = manage_compression(params[:file_ids] || [], :uncompress)
     respond_to do |format|
       format.html { redirect_to(:action => :index) }

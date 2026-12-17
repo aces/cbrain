@@ -30,9 +30,11 @@ class ToolsController < ApplicationController
   before_action :login_required
   before_action :admin_role_required, :except  => [:index, :tool_config_select]
 
+  # Lists CBRAIN tools, which run scientific programs on input Userfiles.
+  #
   # GET /tools
   # GET /tools.xml
-  def index #:nodoc:
+  def index
     @scope = scope_from_session
     scope_default_order(@scope, 'name')
 
