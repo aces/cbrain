@@ -429,7 +429,7 @@ class TasksController < ApplicationController
       next if task.errors.empty? && task.valid? # move on to next task if everything ok
 
       # Found at least one faulty task, so inform user
-      task.errors.each { |key,message| @task.errors.add(key,message) } # copy error messages, if any
+      task.errors.each { |err| @task.errors.add((err.attribute || :base),err.message) } # copy error messages, if any
       @task.errors.add(:base, t('tasks.errors.invalid_task_in_set'))
       flash.now[:error] += af_messages
 
