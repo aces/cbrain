@@ -1,5 +1,5 @@
 
-## CBRAIN/NeuroHub Release Notes
+## CBRAIN Release Notes
 
 #### Version 8.0.0 Released 2026-12-08
 
