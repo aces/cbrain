@@ -79,15 +79,19 @@ class BoutiquesClusterTask < ClusterTask
     descriptor.file_inputs.each do |input|
       userfile_id = invoke_params[input.id]
       next if userfile_id.blank? # that happens when it's an optional file
-      userfile    = Userfile.find(userfile_id)
+      userfiles   = Array(Userfile.find(userfile_id))
 
-      # Most common situation
-      if ! input.list || ! userfile.is_a?(CbrainFileList)
-        make_available(userfile, userfile.name)
+      # Stage directly selected files, including every entry in a file list.
+      if ! input.list || ! userfiles.first.is_a?(CbrainFileList)
+        userfiles.each do |userfile|
+          make_available(userfile, userfile.name)
+        end
         next
       end
 
       # In case the input is a list and is assigned a CbrainFileList
+      userfile = userfiles.first
+      cb_error "Expected a CbrainFileList as a single entry for input '#{input.name}'" if userfiles.size > 1
       userfile.sync_to_cache
       userfile_list = userfile.userfiles_accessible_by_user!(user, nil, nil, file_access_symbol)
       userfile_list.compact.each do |subfile|

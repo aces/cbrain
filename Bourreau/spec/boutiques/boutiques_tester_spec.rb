@@ -297,6 +297,38 @@ describe "Bourreau Boutiques Tests" do
         expect( @task.invoke_params[:C] ).to eq( @idsForFiles[0] )
       end
 
+      it "stages every directly selected file in a list in invocation order" do
+        files = @userFiles.last(2).reverse
+        @task.params[:invoke] = { :f => files.map(&:id) }.with_indifferent_access
+        files.each do |file|
+          expect(@task).to receive(:make_available).with(file, file.name).ordered
+        end
+        expect(@task.setup).to be true
+        expect(@task.invoke_params[:f]).to eq(files.map(&:id))
+      end
+
+      it "stages a single directly selected file in a list" do
+        file = @userFiles.last
+        @task.params[:invoke] = { :f => [file.id] }.with_indifferent_access
+        expect(@task).to receive(:make_available).with(file, file.name)
+        expect(@task.setup).to be true
+      end
+
+      it "expands a CbrainFileList for a list input" do
+        files = @userFiles.last(2)
+        file_list = CbrainFileList.new
+        @task.params[:invoke] = { :f => 12345 }.with_indifferent_access
+        allow(Userfile).to receive(:find).with(12345).and_return(file_list)
+        allow(@task).to receive(:user).and_return(User.admin)
+        expect(file_list).to receive(:sync_to_cache)
+        expect(file_list).to receive(:userfiles_accessible_by_user!)
+          .with(@task.user, nil, nil, anything).and_return(files)
+        files.each do |file|
+          expect(@task).to receive(:make_available).with(file, file.name).ordered
+        end
+        expect(@task.setup).to be true
+      end
+
       # Perform tests by running the cmd line given by cluster_commands and checking the exit code
       BasicTests.each do |test|
         test_name    = test[0]
