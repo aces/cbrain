@@ -31,6 +31,7 @@ namespace :doc do
      rdoc.options << '-W https://github.com/aces/cbrain/blob/master/BrainPortal/%s'
      rdoc.main = 'README.md'
      rdoc.rdoc_files.include('README.md')
+     rdoc.rdoc_files.include('doc/http_api.md') if File.file?('doc/http_api.md')
      rdoc.rdoc_files.include('app/*/*.rb')
      rdoc.rdoc_files.include('lib/*.rb')
      rdoc.rdoc_files.include('lib/cbrain_extensions/**/*.rb')

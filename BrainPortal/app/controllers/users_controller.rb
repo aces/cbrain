@@ -41,7 +41,9 @@ class UsersController < ApplicationController
 
   skip_before_action :verify_authenticity_token, :only => [ :new_token_from_jwt ]
 
-  def index #:nodoc:
+  # Lists users visible to the caller, including their permissions and group or
+  # site memberships.
+  def index
     @scope = scope_from_session
     scope_default_order(@scope, 'full_name')
 
@@ -77,10 +79,13 @@ class UsersController < ApplicationController
     end
   end
 
+  # Returns the user with the given ID. Regular users can only view their own
+  # record.
+  #
   # GET /user/1
   # GET /user/1.xml
   # GET /user/1.json
-  def show #:nodoc:
+  def show
     @user = User.find(params[:id])
 
     cb_error t('users.errors.no_view_permission'), :redirect  => start_page_path unless edit_permission?(@user)
@@ -131,7 +136,8 @@ class UsersController < ApplicationController
     end
   end
 
-  def create #:nodoc:
+  # Creates a CBRAIN user. Site managers can create users for their own site.
+  def create
     new_user_attr = user_params
 
     no_password_reset_needed = params[:no_password_reset_needed] == "1"
@@ -208,9 +214,11 @@ class UsersController < ApplicationController
     end
   end
 
+  # Updates a CBRAIN user's account information.
+  #
   # PUT /users/1
   # PUT /users/1.xml
-  def update #:nodoc:
+  def update
     @user          = User.where(:id => params[:id]).includes(:groups).first
     cb_error t('users.errors.no_update_permission'), :redirect => start_page_path unless edit_permission?(@user)
 
@@ -314,7 +322,8 @@ class UsersController < ApplicationController
     end
   end
 
-  def destroy #:nodoc:
+  # Deletes a CBRAIN user.
+  def destroy
     if current_user.has_role? :admin_user
       @user = User.find(params[:id])
     elsif current_user.has_role? :site_manager

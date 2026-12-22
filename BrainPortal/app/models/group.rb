@@ -72,6 +72,15 @@ class Group < ApplicationRecord
 
   api_attr_visible        :name, :description, :type, :site_id, :invisible
 
+  API_FIELD_DESCRIPTIONS = {
+    "id" => "ID number of the group.",
+    "name" => "Name of the group.",
+    "description" => "Description of the group.",
+    "type" => "Type of group.",
+    "site_id" => "ID of the site associated with the group.",
+    "invisible" => "Specifies whether or not the group is visible to Normal Users. Invisible groups exist to specify levels of access to Userfiles, DataProviders and Bourreaux."
+  }.freeze
+
   # Returns the unique and special group 'everyone'
   def self.everyone
     @everyone ||= EveryoneGroup.find_by_name('everyone')

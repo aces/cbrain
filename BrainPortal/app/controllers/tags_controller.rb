@@ -28,10 +28,10 @@ class TagsController < ApplicationController
 
   before_action :login_required
 
-  # GET /tags
-  # GET /tags.xml
-  # GET /tags.json
-  def index #:nodoc:
+  # Lists the authenticated user's tags.
+  #
+  # Serialize the current user's tag relation for API clients.
+  def index
     @tags = current_user.tags.all
     respond_to do |format|
       format.xml  { render :xml  => @tags.for_api }
@@ -39,10 +39,10 @@ class TagsController < ApplicationController
     end
   end
 
-  # GET /tags/1
-  # GET /tags/1.xml
-  # GET /tags/1.json
-  def show #:nodoc:
+  # Looks up a tag among the authenticated user's tags.
+  #
+  # Serialize the tag using Tag's API-visible attributes.
+  def show
     @tag = current_user.tags.find(params[:id])
     respond_to do |format|
       format.xml  { render :xml  => @tag.for_api }
@@ -50,10 +50,11 @@ class TagsController < ApplicationController
     end
   end
 
-  # POST /tags
-  # POST /tags.xml
-  # POST /tags.json
-  def create #:nodoc:
+  # Creates a tag using a `tag` object with a required `name` and optional
+  # `user_id` and `group_id`.
+  #
+  # Assign ownership and group through tag_params before saving.
+  def create
     @tag = Tag.new(tag_params)
 
     respond_to do |format|
@@ -69,10 +70,11 @@ class TagsController < ApplicationController
     end
   end
 
-  # PUT /tags/1
-  # PUT /tags/1.xml
-  # PUT /tags/1.json
-  def update #:nodoc:
+  # Updates a tag owned by the authenticated user. Send changes inside a `tag`
+  # object.
+  #
+  # Look up the tag through the current user's association before updating it.
+  def update
     @tag = current_user.tags.find(params[:id])
 
     respond_to do |format|
@@ -87,10 +89,10 @@ class TagsController < ApplicationController
     end
   end
 
-  # DELETE /tags/1
-  # DELETE /tags/1.xml
-  # DELETE /tags/1.json
-  def destroy #:nodoc:
+  # Deletes a tag owned by the authenticated user.
+  #
+  # Look up the tag through the current user's association before deleting it.
+  def destroy
     @tag = current_user.tags.find(params[:id])
     @tag.destroy
 

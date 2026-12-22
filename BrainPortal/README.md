@@ -39,3 +39,38 @@ resource in BrainPortal are:
 - **Bourreau** Represents a remote execution server for processing tasks.
                  All CbrainTask requests are sent to one of these.
 
+## Generate OpenAPI and RDoc
+
+The [generated CBRAIN 8.0.0 OpenAPI YAML](public/swagger/cbrain-8.0.0-openapi.yaml)
+is stored beside the older versioned Swagger specs.
+
+From the repository root, with BrainPortal configured and its bundle installed:
+
+```sh
+cd BrainPortal
+bundle exec rake cbrain:openapi:yaml > public/swagger/cbrain-8.0.0-openapi.yaml.tmp &&
+  mv public/swagger/cbrain-8.0.0-openapi.yaml.tmp public/swagger/cbrain-8.0.0-openapi.yaml
+bundle exec rake cbrain:openapi:guide > doc/http_api.md
+bundle exec rake doc:brainportal
+```
+
+The [generator](lib/cbrain_openapi.rb) builds the CBRAIN 8 OpenAPI 3.0.3
+document from Rails routes and [per-controller operation metadata](lib/cbrain_openapi_metadata/).
+Each file is named for its controller, such as `tags.rb` for `TagsController`,
+and keys operations by action and HTTP verb. Shared helpers cover common
+parameters and schema references, while operation entries specify status codes
+and media types.
+The generator derives the Bourreau, Group, Tag, Tool, ToolConfig, and User
+response schemas from `api_attr_visible` and Rails column metadata. Their
+models supply field descriptions. Request bodies and computed fields are
+declared explicitly in the [shared metadata](lib/cbrain_openapi_metadata.rb).
+Each operation's description comes from the first paragraph of the Ruby
+comment immediately above its controller action. Later paragraphs can explain
+implementation details. Keep parameters, schemas, and responses in the
+structured metadata.
+The guide uses the same document. Open `doc/brainportal/index.html` and select
+`http_api.md` under Pages to read it. Use `bundle exec rake cbrain:openapi` for JSON.
+
+The 7.0.0 Swagger YAML served as a reference when drafting the v8 metadata.
+The developer tasks generate 46 operations, covering the 45 previously
+documented operations plus PATCH for tag updates.

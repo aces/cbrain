@@ -36,7 +36,8 @@ class BourreauxController < ApplicationController
   before_action :manager_role_required, :except  => [:index, :show, :row_data, :load_info, :rr_disk_usage, :cleanup_caches, :rr_access, :rr_access_dp]
   before_action :admin_role_required,   :only    => [ :create, :operation ]
 
-  def index #:nodoc:
+  # Lists execution servers (Bourreaux).
+  def index
     @scope = scope_from_session
     scope_default_order(@scope, 'type')
 
@@ -57,7 +58,8 @@ class BourreauxController < ApplicationController
     end
   end
 
-  def show #:nodoc:
+  # Returns the execution server with the given ID.
+  def show
     @users    = current_user.available_users
     @bourreau = RemoteResource.find(params[:id])
 

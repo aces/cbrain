@@ -114,6 +114,19 @@ class User < ApplicationRecord
 
   api_attr_visible :login, :full_name, :email, :type, :site_id, :time_zone, :city, :last_connected_at, :account_locked
 
+  API_FIELD_DESCRIPTIONS = {
+    "id" => "Unique numerical ID for the user.",
+    "login" => "UNIX-style username.",
+    "full_name" => "Full name of the user.",
+    "email" => "email address of the user.",
+    "type" => "Classification of user permission level",
+    "site_id" => "ID of the site affiliation for the user.",
+    "time_zone" => "time-zone (should make it this an enum)",
+    "city" => "city where the user is located",
+    "last_connected_at" => "time of last connection by the user. (can be empty)",
+    "account_locked" => "Whether or not the account is locked."
+  }.freeze
+
   # Returns the admin user
   def self.admin
     @@admin ||= self.find_by_login("admin")
