@@ -174,8 +174,10 @@ class FileCollection < Userfile
   # Content of the FileCollection must already be synchronized,
   # otherwise an exception is raised (programmer error).
   def has_extra_nesting?
+    # cb_error "Collection #{self.id} is not cached yet" unless
+    #   self.is_locally_synced?
     cb_error "Collection #{self.id} is not cached yet" unless
-      self.is_locally_synced?
+      self.is_locally_synced? || self.local_sync_status(:refresh)&.status == 'CacheNewer'
 
     # Examine content of cache
     dir           = self.cache_full_path

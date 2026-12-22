@@ -126,6 +126,10 @@ group :development do
   gem "hirb"
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+  gem "pry"
+  gem "pry-byebug"
+  gem "listen"
+  gem "i18n-tasks"
 end
 
 #----------------------
@@ -136,9 +140,10 @@ group :test do
   gem "rspec"
   gem "rspec-core"
   gem "rspec-rails"
-  gem "factory_bot",       '6.4.2', :require => false
-  gem "factory_bot_rails", '6.4.2', :require => false
+  gem "factory_bot",       :require => false
+  gem "factory_bot_rails", :require => false
   gem "observer"
+  gem "simplecov", require: false
   gem "rails-controller-testing"
   gem "rspec-mocks"
   gem "rspec-activemodel-mocks"
