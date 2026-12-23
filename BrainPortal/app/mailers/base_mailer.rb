@@ -81,7 +81,10 @@ class BaseMailer < ApplicationMailer
 
     return true if @users.blank? || @users.empty?
 
-    emails = users.map(&:email).compact.uniq.reject { |email| email.blank? || email =~ /\A(nobody|no-?reply|sink)@/i }
+    emails = users.map(&:email).compact.uniq
+      .reject { |email| email.blank? }
+      .reject { |email| email =~ /\A(nobody|no-?reply|sink)@/i }
+      .reject { |email| email =~ /@example/i }
     return false if emails.empty?
 
     from = build_from

@@ -113,12 +113,20 @@ def htable(thingie, options={})
   table thingie, options.merge(:unicode => true, :headers => false)
 end
 
+# Runs a sql command and pretty-prints the returned tables with headers
 def sql(command)
   res = ApplicationRecord.connection.execute command
   return res if ! res.respond_to?(:fields)
   f   = res.fields
   tab = res.to_a.unshift f
   htable tab
+end
+
+# Raw sql queries, returns a plain table, no headers.
+def rsql(command)
+  res = ApplicationRecord.connection.execute command
+  return res if ! res.respond_to?(:fields)
+  res.to_a
 end
 
 (CbrainConsoleFeatures ||= []) << <<FEATURES

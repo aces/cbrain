@@ -118,7 +118,7 @@ class Signup < ApplicationRecord
   # Returns a ActionMailer class for notifying users.
   # This is based on the value of the form_page attribute.
   def action_mailer_class
-    self.form_page.presence == 'NeuroHub' ? NhMailer : CbrainMailer
+    CbrainMailer
   end
 
   #===============================================

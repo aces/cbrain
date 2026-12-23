@@ -103,7 +103,7 @@ module RequestHelpers
     #   spurious_params_ban_ip :create => [ :login, :password ]
     #
     # You can provide first a plain list of actions names,
-    #  which imply "actionname" => [], followed by a hash with the
+    # which imply "actionname" => [], followed by a hash with the
     # action names as keys and the allowed params as values:
     #
     #   spurious_params_ban_ip :new, :destroy, :show,
