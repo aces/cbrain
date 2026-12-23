@@ -29,7 +29,7 @@ FactoryBot.define do
   factory :user, class: NormalUser do
     sequence(:login)      { |n| "user#{n}" }
     sequence(:full_name)  { |n| "Bob #{n}" }
-    sequence(:email)      { |n| "user#{n}@example.com" }
+    sequence(:email)      { |n| "user#{n}@test.example.com" }
     password              { "1Password!" }
     password_confirmation { "1Password!" }
 

@@ -27,10 +27,7 @@ describe CbrainMailer do
   let(:portal) { double("portal",
                    :support_email        => 'support@test.example.com',
                    :system_from_email    => 'sysfrom@test.example.com',
-                   :site_url_prefix      => 'fake://cbrain.site/',
-                   :nh_support_email     => 'nh_support@test.example.com',
-                   :nh_system_from_email => 'nh_sysfrom@test.example.com',
-                   :nh_site_url_prefix   => 'nh_fake://cbrain.site/',
+                   :site_url_prefix      => 'fake://cbrain.site/'
                  ).as_null_object
                }
 
