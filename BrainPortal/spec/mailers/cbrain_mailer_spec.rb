@@ -25,11 +25,11 @@ require 'rails_helper'
 describe CbrainMailer do
   let(:user)   { create(:normal_user) }
   let(:portal) { double("portal",
-                   :support_email        => 'support@example.com',
-                   :system_from_email    => 'sysfrom@example.com',
+                   :support_email        => 'support@test.example.com',
+                   :system_from_email    => 'sysfrom@test.example.com',
                    :site_url_prefix      => 'fake://cbrain.site/',
-                   :nh_support_email     => 'nh_support@example.com',
-                   :nh_system_from_email => 'nh_sysfrom@example.com',
+                   :nh_support_email     => 'nh_support@test.example.com',
+                   :nh_system_from_email => 'nh_sysfrom@test.example.com',
                    :nh_site_url_prefix   => 'nh_fake://cbrain.site/',
                  ).as_null_object
                }
